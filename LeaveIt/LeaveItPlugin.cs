@@ -43,9 +43,19 @@ namespace LeaveIt
             if (_loggedOnce.Add(key)) Log?.LogWarning(message);
         }
 
+        internal HoverKey Hover { get; } = new HoverKey();
+
         private void Update()
         {
-            // TODO: poll keybinds (block key, menu key) and route to UI/filter.
+            try
+            {
+                Hover.Update();
+            }
+            catch (System.Exception e)
+            {
+                LogOnce("update", $"Key handling failed: {e}");
+            }
+            // TODO (M4): modifier + MenuKey opens the quick menu.
         }
 
         private void OnDestroy()

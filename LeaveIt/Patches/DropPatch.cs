@@ -62,7 +62,8 @@ namespace LeaveIt.Patches
         {
             var view = ViewOf(drop);
             var zdo = view?.GetZDO();
-            if (zdo == null || !view.IsOwner()) return false;
+            if (zdo == null) return false;
+            if (!view.IsOwner()) view.ClaimOwnership(); // hover-key tap on an item someone else owns
             zdo.Set(KeyBy, playerId);
             zdo.Set(KeyMode, (int)mode);
             zdo.Set(KeyUntilMs, (long)(until * 1000.0));

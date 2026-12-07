@@ -8,10 +8,42 @@
     }
   ],
   "configOverrides": [
-    { "guid": "com.drakemods.leaveit", "section": "Drops", "key": "LeaveMyDrops", "value": "true" },
-    { "guid": "com.drakemods.leaveit", "section": "Drops", "key": "StayDown", "value": "UntilGrabbed" },
-    { "guid": "com.drakemods.leaveit", "section": "Filter", "key": "BlockedPrefabs", "value": "" },
-    { "guid": "com.drakemods.leaveit", "section": "Categories", "key": "Stone", "value": "true" }
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Drops",
+      "key": "LeaveMyDrops",
+      "value": "true"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Drops",
+      "key": "StayDown",
+      "value": "UntilGrabbed"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Filter",
+      "key": "BlockedPrefabs",
+      "value": ""
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Categories",
+      "key": "Stone",
+      "value": "true"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Categories",
+      "key": "Wood",
+      "value": "true"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Keys",
+      "key": "HoldSeconds",
+      "value": "0.6"
+    }
   ],
   "setup": {
     "timeOfDay": 0.5,

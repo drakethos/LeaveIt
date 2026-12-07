@@ -122,6 +122,28 @@ namespace LeaveIt.Testing
             return "was=" + was.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
+        /// <summary>The nearest drop's full hover text (vanilla plus LeaveIt's lines).</summary>
+        [TestHook("leaveit.hoverText")]
+        static string HoverText(Dictionary<string, object> args)
+        {
+            var drop = DropsNear(S(args, "prefab")).OrderBy(d => Vector3.Distance(d.transform.position, P.transform.position)).FirstOrDefault()
+                       ?? throw new InvalidOperationException("no such drop nearby");
+            return drop.GetHoverText();
+        }
+
+        /// <summary>"true" when the prefab is in BlockedPrefabs.</summary>
+        [TestHook("leaveit.prefabBlocked")]
+        static string PrefabBlocked(Dictionary<string, object> args) =>
+            LeaveItPlugin.Instance.Filter.IsPrefabBlocked(S(args, "prefab")) ? "true" : "false";
+
+        /// <summary>The name of what the player is hovering, or "none".</summary>
+        [TestHook("leaveit.hovering")]
+        static string Hovering(Dictionary<string, object> args)
+        {
+            var go = P.GetHoverObject();
+            return go != null ? Utils.GetPrefabName(go.transform.root.gameObject) : "none";
+        }
+
         /// <summary>Simulates the item unloading and loading again: vanilla's m_autoPickup resets to true.</summary>
         [TestHook("leaveit.forgetVanillaFlag")]
         static string ForgetVanillaFlag(Dictionary<string, object> args)

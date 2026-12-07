@@ -1,0 +1,202 @@
+{
+  "name": "LI-06 Alt+E tap leaves the hovered drop, tap again lets it go",
+  "description": "Real keys: look at loose Stone, hold Left Alt and tap E. The block goes on that drop (E doesn't pick it up), the hover text says so, and it stays down with Stones switched back on. A second tap clears it and auto-pickup takes it.",
+  "steps": [
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "false",
+        "Filter/BlockedPrefabs": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Stone",
+        "count": 5
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "lookat",
+      "target": "Stone",
+      "distance": 1.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hovering",
+      "expect": "Stone",
+      "label": "looking at the stone"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "Leave it",
+      "label": "hover text shows the key hint"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt"
+    },
+    {
+      "do": "presskey",
+      "key": "E",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt",
+      "on": false
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.blockOf",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "UntilGrabbed",
+      "label": "tap left this drop"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.prefabBlocked",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "false",
+      "label": "a tap is not a hold"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=0 ground=5",
+      "label": "Alt+E did not pick it up"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "Left \u00b7 until grabbed",
+      "label": "hover text shows the block"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "true"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=0 ground=5",
+      "label": "still left with Stones on"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "false"
+      }
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt"
+    },
+    {
+      "do": "presskey",
+      "key": "E",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt",
+      "on": false
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.blockOf",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "second tap cleared it"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=0 ground=5",
+      "label": "second Alt+E did not pick it up either"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "true"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=5 ground=0",
+      "label": "auto-pickup takes it again"
+    },
+    {
+      "do": "releasekeys"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

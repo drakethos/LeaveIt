@@ -1,0 +1,161 @@
+{
+  "name": "LI-07 holding Alt+E blocks the whole item type, holding again allows it",
+  "description": "Real keys: look at loose Wood, hold Left Alt+E past HoldSeconds. Wood goes in BlockedPrefabs, no single-drop block is written, and auto-pickup leaves it. Holding again removes it and the wood is picked up. HoldSeconds is 1.5 here: TestLab adds ~0.25 s between steps, so the progress check needs room.",
+  "steps": [
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Wood": "false",
+        "Filter/BlockedPrefabs": "",
+        "Keys/HoldSeconds": "1.5"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Wood",
+        "count": 4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1.8
+    },
+    {
+      "do": "lookat",
+      "target": "Wood",
+      "distance": 1.6
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt+E"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "Keep holding",
+      "label": "hold progress shows while holding"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.8
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.prefabBlocked",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "true",
+      "label": "hold blocked all Wood"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.blockOf",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "none",
+      "label": "a hold is not also a tap"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Wood": "true"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "inv=0 ground=4",
+      "label": "blocked type stays down"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "Never auto-picked",
+      "label": "hover text shows the type block"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt+E"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.8
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.prefabBlocked",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "false",
+      "label": "holding again allowed Wood"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "inv=4 ground=0",
+      "label": "wood is picked up"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Filter/BlockedPrefabs": "",
+        "Keys/HoldSeconds": "0.6"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

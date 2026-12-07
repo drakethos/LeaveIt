@@ -56,7 +56,8 @@
     <Compile Include="Patches\AutoPickupPatch.cs" />
     <Compile Include="Patches\DropPatch.cs" />
     <Compile Include="Server\ServerFilterSync.cs" />
-    <Compile Include="UI\HoverLabel.cs" />
+    <Compile Include="UI\HoverKey.cs" />
+    <Compile Include="Patches\HoverPatches.cs" />
     <Compile Include="UI\LeaveItMenu.cs" />
     <Compile Include="Testing\LeaveItTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>

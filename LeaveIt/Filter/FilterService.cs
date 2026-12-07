@@ -29,20 +29,24 @@ namespace LeaveIt.Filter
         }
 
         /// <summary>True if the auto-pickup system may take this item.</summary>
-        public bool ShouldAutoPickup(ItemRef item, long localPlayerId, double now)
-        {
-            if (item == null) return false;
+        public bool ShouldAutoPickup(ItemRef item, long localPlayerId, double now) =>
+            Explain(item, localPlayerId, now) == Why.Auto;
 
-            if (item.Drop != null && IsDropBlocked(item.Drop, localPlayerId, now)) return false;
+        /// <summary>Why auto-pickup takes or leaves an item: the first rule that decides it.</summary>
+        public Why Explain(ItemRef item, long localPlayerId, double now)
+        {
+            if (item == null) return Why.Uncategorized;
+
+            if (item.Drop != null && IsDropBlocked(item.Drop, localPlayerId, now)) return Why.DropBlock;
 
             RefreshLists();
             var prefab = item.PrefabName ?? string.Empty;
-            if (_blocked.Contains(prefab)) return false;
-            if (_allowed.Contains(prefab)) return true;
+            if (_blocked.Contains(prefab)) return Why.PrefabBlocked;
+            if (_allowed.Contains(prefab)) return Why.Auto;
 
             var cat = Categories.Of(item);
-            if (cat == Category.None) return _config.AutoPickUncategorized.Value;
-            return _config.CategoryAutoPick(cat);
+            if (cat == Category.None) return _config.AutoPickUncategorized.Value ? Why.Auto : Why.Uncategorized;
+            return _config.CategoryAutoPick(cat) ? Why.Auto : Why.CategoryOff;
         }
 
         /// <summary>A temp block written on the dropped item. Expired or foreign blocks don't count.</summary>
@@ -103,6 +107,16 @@ namespace LeaveIt.Filter
                     .Where(s => s.Length > 0),
                 StringComparer.OrdinalIgnoreCase);
         }
+    }
+
+    /// <summary>The rule that decided an auto-pickup check.</summary>
+    public enum Why
+    {
+        Auto,
+        DropBlock,
+        PrefabBlocked,
+        CategoryOff,
+        Uncategorized,
     }
 
     /// <summary>Game-agnostic view of an item. The patch layer fills this in from Valheim types.</summary>
