@@ -1,0 +1,180 @@
+{
+  "name": "LI-14 stay-down Timed: grabbing by hand doesn't end it",
+  "description": "With StayDown = Timed, a dropped Wood pile shows minutes left, and the Wood type stays left even after you pick the pile back up by hand: only the timer ends it.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearRecent"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "Timed",
+        "Drops/Minutes": "10"
+      }
+    },
+    {
+      "do": "give",
+      "prefab": "Wood",
+      "count": 10
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.dropOwn",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "dropped"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.blockOf",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "Timed"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "min left",
+      "label": "hover shows the time left"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.bringNear",
+      "args": {
+        "prefab": "Wood"
+      },
+      "label": "settle the thrown pile in front of the player"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "lookat",
+      "target": "Wood",
+      "distance": 1.5
+    },
+    {
+      "do": "presskey",
+      "button": "Use",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "inv=10",
+      "label": "grabbed the pile by hand"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.typeHeld",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "true",
+      "label": "a timed hold outlasts a grab"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Wood",
+        "count": 4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "inv=10 ground=4",
+      "label": "fresh Wood still left"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/Minutes": "10"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

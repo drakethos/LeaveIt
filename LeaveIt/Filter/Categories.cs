@@ -67,6 +67,9 @@ namespace LeaveIt.Filter
             return Category.None;
         }
 
+        /// <summary>Every vanilla prefab name the category map knows (tests check them against the game).</summary>
+        public static IEnumerable<string> KnownPrefabs => ByPrefab.Keys;
+
         public static bool IsValuable(Category c) => c == Category.Treasure || c == Category.Metals || c == Category.RareDrops;
 
         static Dictionary<string, Category> Build(params (Category cat, string[] names)[] groups)
@@ -103,5 +106,9 @@ namespace LeaveIt.Filter
                 default: return true;
             }
         }
+
+        /// <summary>Whether a preset auto-picks items that are in no category ("Other items").</summary>
+        public static bool AutoPicksOther(Preset preset) =>
+            preset != Preset.ValuablesOnly && preset != Preset.ManualOnly;
     }
 }

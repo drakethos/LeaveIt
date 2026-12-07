@@ -1,0 +1,72 @@
+{
+  "name": "LI-12 every rule in one table: groups, overrides, dropped types, pile blocks, presets",
+  "description": "Runs the filter over about 150 cases with real items (trophy and food flags from the game): each group switch, Other items, Always/Never over groups, the hold-key cycle, each stay-down mode, someone else's piles, and the four presets. Also checks that every item name in the group lists exists in the game.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearRecent"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.unknownPrefabs",
+      "expect": "none",
+      "label": "every item in the group lists exists in the game"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.matrix",
+      "contains": "ok ",
+      "label": "every rule case passes (the failures are listed otherwise)"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Filter/AllowedPrefabs"
+      },
+      "expect": "",
+      "label": "the table put the config back"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

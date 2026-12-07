@@ -8,7 +8,7 @@ namespace LeaveIt.Filter
     /// <summary>
     /// Decides whether auto-pickup may take an item. Pure logic, no game types, so it can be tested outside
     /// Valheim. Rules are read live on every check, so a change applies to items already on the ground.
-    /// Order: drop block, then "left this run" (a type you dropped), then prefab block/allow lists, then categories.
+    /// Order: drop block, then your per-item never/always lists, then "left this run" (a type you dropped), then categories.
     /// </summary>
     public class FilterService
     {
@@ -38,12 +38,14 @@ namespace LeaveIt.Filter
 
             if (item.Drop != null && IsDropBlocked(item.Drop, localPlayerId, now)) return Why.DropBlock;
 
+            // Your own per-item choice beats "you dropped this type": Always means always (the pile you threw
+            // still stays down through its drop block above).
             var prefab = item.PrefabName ?? string.Empty;
-            if (IsTypeHeld(prefab, now)) return Why.LeftThisRun;
-
             RefreshLists();
             if (_blocked.Contains(prefab)) return Why.PrefabBlocked;
             if (_allowed.Contains(prefab)) return Why.Auto;
+
+            if (IsTypeHeld(prefab, now)) return Why.LeftThisRun;
 
             var cat = Categories.Of(item);
             if (cat == Category.None) return _config.AutoPickUncategorized.Value ? Why.Auto : Why.Uncategorized;

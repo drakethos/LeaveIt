@@ -30,6 +30,7 @@ namespace LeaveIt.UI
         readonly List<(Preset preset, Button button)> _presetButtons = new List<(Preset, Button)>();
         readonly Dictionary<Category, UkChip> _chips = new Dictionary<Category, UkChip>();
         UkChip _allValuables;
+        UkChip _other;
         VisualElement _recent;
         UkSegmented _stayDown;
         bool _refreshing;
@@ -119,6 +120,15 @@ namespace LeaveIt.UI
                 _chips[c] = chip;
                 chips.Add(chip.Root);
             }
+            _other = new UkChip("Other items");
+            _other.Changed = on =>
+            {
+                if (_refreshing) return;
+                Cfg.AutoPickUncategorized.Value = on;
+                AfterSwitch();
+            };
+            _window.Tips.Attach(_other.Root, () => "Gear, tools and anything in no group above");
+            chips.Add(_other.Root);
             Add(col, chips);
 
             // How long a type you drop stays left
@@ -158,6 +168,7 @@ namespace LeaveIt.UI
                 var match = true;
                 foreach (var c in Categories.All)
                     match &= Cfg.CategoryAutoPick(c) == Presets.AutoPicks(d.preset, c);
+                match &= Cfg.AutoPickUncategorized.Value == Presets.AutoPicksOther(d.preset);
                 if (match) return d.preset;
             }
             return Preset.Custom;
@@ -185,6 +196,7 @@ namespace LeaveIt.UI
                 var allOn = true;
                 foreach (var c in Categories.Valuables) allOn &= Cfg.CategoryAutoPick(c);
                 _allValuables.SetOn(allOn);
+                _other.SetOn(Cfg.AutoPickUncategorized.Value);
 
                 _stayDown.SetIndex((int)Cfg.DefaultTempBlockMode.Value);
                 RebuildRecent();

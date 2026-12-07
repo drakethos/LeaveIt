@@ -205,6 +205,216 @@ namespace LeaveIt.Testing
             return "cleared";
         }
 
+        /// <summary>Category-map prefab names the game doesn't have ("none" when every one exists).</summary>
+        [TestHook("leaveit.unknownPrefabs")]
+        static string UnknownPrefabs(Dictionary<string, object> args)
+        {
+            var missing = Filter.Categories.KnownPrefabs.Where(n => ObjectDB.instance.GetItemPrefab(n) == null).OrderBy(n => n).ToList();
+            return missing.Count == 0 ? "none" : string.Join(",", missing);
+        }
+
+        /// <summary>
+        /// Runs the filter's rules over a table of cases with real items (their trophy / food flags come from the
+        /// game), then puts the config and holds back. Returns "ok N" or the failed cases, one per line.
+        /// </summary>
+        [TestHook("leaveit.matrix")]
+        static string Matrix(Dictionary<string, object> args)
+        {
+            var plugin = LeaveItPlugin.Instance;
+            var cfg = plugin.Settings;
+            var f = plugin.Filter;
+            var saved = plugin.Config.Keys.ToDictionary(k => k, k => plugin.Config[k].BoxedValue);
+            var fails = new List<string>();
+            var n = 0;
+            var me = P.GetPlayerID();
+            var now = DropBlocks.Now();
+
+            Filter.ItemRef Ref(string prefab, Filter.DropBlock block = null)
+            {
+                var go = ObjectDB.instance.GetItemPrefab(prefab) ?? throw new InvalidOperationException($"no item {prefab}");
+                var shared = go.GetComponent<ItemDrop>().m_itemData.m_shared;
+                return new Filter.ItemRef
+                {
+                    PrefabName = prefab,
+                    IsTrophy = shared.m_itemType == ItemDrop.ItemData.ItemType.Trophy,
+                    IsFood = shared.m_food > 0f,
+                    Drop = block,
+                };
+            }
+            void Is<T>(string label, T want, T got)
+            {
+                n++;
+                if (!EqualityComparer<T>.Default.Equals(want, got)) fails.Add($"{label}: want {want}, got {got}");
+            }
+            Filter.Why Why(string prefab, Filter.DropBlock block = null) => f.Explain(Ref(prefab, block), me, now);
+            void Baseline()
+            {
+                foreach (var c in Filter.Categories.All) cfg.SetCategoryAutoPick(c, true);
+                cfg.AutoPickUncategorized.Value = true;
+                cfg.BlockedPrefabs.Value = "";
+                cfg.AllowedPrefabs.Value = "";
+                cfg.DropBlocksApplyToOthers.Value = true;
+                f.ClearHolds();
+            }
+
+            var reps = new (Filter.Category cat, string prefab)[]
+            {
+                (Filter.Category.Treasure, "Coins"), (Filter.Category.Metals, "CopperOre"), (Filter.Category.RareDrops, "HardAntler"),
+                (Filter.Category.Stone, "Stone"), (Filter.Category.Wood, "Wood"), (Filter.Category.MobScraps, "Resin"),
+                (Filter.Category.Food, "CookedMeat"), (Filter.Category.Trophies, "TrophyBoar"), (Filter.Category.Seeds, "CarrotSeeds"),
+            };
+            const string Other = "SwordIron";
+
+            try
+            {
+                Baseline();
+                // Groups: real items land in the right one, including the trophy / food fallbacks.
+                foreach (var (cat, prefab) in reps) Is($"{prefab} group", cat, Filter.Categories.Of(Ref(prefab)));
+                Is("TrophyDeer falls back to Trophies", Filter.Category.Trophies, Filter.Categories.Of(Ref("TrophyDeer")));
+                Is("Raspberry falls back to Food", Filter.Category.Food, Filter.Categories.Of(Ref("Raspberry")));
+                Is("Honey falls back to Food", Filter.Category.Food, Filter.Categories.Of(Ref("Honey")));
+                Is("SwordIron is in no group", Filter.Category.None, Filter.Categories.Of(Ref(Other)));
+
+                // Each switch leaves its own group and nothing else.
+                foreach (var (cat, prefab) in reps)
+                {
+                    Baseline();
+                    cfg.SetCategoryAutoPick(cat, false);
+                    foreach (var (c2, p2) in reps)
+                        Is($"{cat} off -> {p2}", c2 == cat ? Filter.Why.CategoryOff : Filter.Why.Auto, Why(p2));
+                    Is($"{cat} off -> {Other}", Filter.Why.Auto, Why(Other));
+                }
+                Baseline();
+                cfg.AutoPickUncategorized.Value = false;
+                Is("Other items off", Filter.Why.Uncategorized, Why(Other));
+                Is("Other items off leaves groups alone", Filter.Why.Auto, Why("Stone"));
+
+                // Per-item choices over the group.
+                Baseline();
+                cfg.SetCategoryAutoPick(Filter.Category.Stone, false);
+                f.SetOverride("Stone", Filter.ItemOverride.Always);
+                Is("Always beats a group that's off", Filter.Why.Auto, Why("Stone"));
+                Is("Always is only that item", Filter.Why.CategoryOff, Why("Flint"));
+                cfg.AutoPickUncategorized.Value = false;
+                f.SetOverride(Other, Filter.ItemOverride.Always);
+                Is("Always beats Other items off", Filter.Why.Auto, Why(Other));
+                Baseline();
+                f.SetOverride("Wood", Filter.ItemOverride.Never);
+                Is("Never beats a group that's on", Filter.Why.PrefabBlocked, Why("Wood"));
+                Is("Never is only that item", Filter.Why.Auto, Why("FineWood"));
+                f.SetOverride("Wood", Filter.ItemOverride.Always);
+                Is("Always replaces Never", "", cfg.BlockedPrefabs.Value);
+                Is("Always replaces Never (gate)", Filter.Why.Auto, Why("Wood"));
+                cfg.BlockedPrefabs.Value = "Wood";
+                Is("both lists by hand: Never wins", Filter.Why.PrefabBlocked, Why("Wood"));
+                Baseline();
+                cfg.AllowedPrefabs.Value = " stone , Coins ";
+                cfg.SetCategoryAutoPick(Filter.Category.Stone, false);
+                Is("lists ignore case and spaces", Filter.Why.Auto, Why("Stone"));
+
+                // The hold key's cycle.
+                Baseline();
+                Is("group on: hold -> never", Filter.ItemOverride.Never, f.NextOverride(Ref("Wood")));
+                f.SetOverride("Wood", Filter.ItemOverride.Never);
+                Is("never: hold -> group", Filter.ItemOverride.Group, f.NextOverride(Ref("Wood")));
+                cfg.SetCategoryAutoPick(Filter.Category.Wood, false);
+                f.SetOverride("Wood", Filter.ItemOverride.Group);
+                Is("group off: hold -> always", Filter.ItemOverride.Always, f.NextOverride(Ref("Wood")));
+                f.SetOverride("Wood", Filter.ItemOverride.Always);
+                Is("always: hold -> group", Filter.ItemOverride.Group, f.NextOverride(Ref("Wood")));
+                f.SetOverride("Wood", Filter.ItemOverride.Group);
+                Is("back to the group", Filter.ItemOverride.Group, f.OverrideOf("Wood"));
+                Is("lists empty again", "|", cfg.BlockedPrefabs.Value + "|" + cfg.AllowedPrefabs.Value);
+
+                // Types you dropped (holds), in each stay-down mode.
+                Baseline();
+                f.HoldType("Wood", Config.TempBlockMode.UntilGrabbed, 0);
+                Is("dropped type is left", Filter.Why.LeftThisRun, Why("Wood"));
+                Is("only that type", Filter.Why.Auto, Why("FineWood"));
+                f.GrabbedByHand("Stone");
+                Is("grabbing another type keeps it", Filter.Why.LeftThisRun, Why("Wood"));
+                f.GrabbedByHand("Wood");
+                Is("grabbing one ends 'until grabbed'", Filter.Why.Auto, Why("Wood"));
+                f.HoldType("Wood", Config.TempBlockMode.Timed, now + 120);
+                f.GrabbedByHand("Wood");
+                Is("grabbing doesn't end a timed hold", Filter.Why.LeftThisRun, Why("Wood"));
+                f.HoldType("Wood", Config.TempBlockMode.Timed, now - 1);
+                Is("an expired timed hold ends", Filter.Why.Auto, Why("Wood"));
+                Is("and is forgotten", false, f.IsTypeHeld("Wood", now));
+                f.HoldType("Wood", Config.TempBlockMode.UntilLogout, 0);
+                f.GrabbedByHand("Wood");
+                Is("grabbing doesn't end 'until logout'", Filter.Why.LeftThisRun, Why("Wood"));
+                f.ReleaseType("Wood");
+                Is("Pick up again ends it", Filter.Why.Auto, Why("Wood"));
+                f.HoldType("Wood", Config.TempBlockMode.UntilGrabbed, 0);
+                cfg.SetCategoryAutoPick(Filter.Category.Wood, false);
+                f.ReleaseType("Wood");
+                Is("released into a group that's off", Filter.Why.CategoryOff, Why("Wood"));
+
+                // Holds against per-item choices.
+                Baseline();
+                f.SetOverride("Wood", Filter.ItemOverride.Always);
+                f.HoldType("Wood", Config.TempBlockMode.UntilGrabbed, 0);
+                Is("Always beats a dropped type", Filter.Why.Auto, Why("Wood"));
+                f.SetOverride("Wood", Filter.ItemOverride.Group);
+                Is("back to group: the hold counts again", Filter.Why.LeftThisRun, Why("Wood"));
+                f.SetOverride("Wood", Filter.ItemOverride.Always);
+                Is("setting Always ends the hold", false, f.IsTypeHeld("Wood", now));
+                Baseline();
+                f.SetOverride("Wood", Filter.ItemOverride.Never);
+                f.HoldType("Wood", Config.TempBlockMode.UntilGrabbed, 0);
+                f.GrabbedByHand("Wood");
+                Is("Never stays after a grab", Filter.Why.PrefabBlocked, Why("Wood"));
+
+                // Blocks on one dropped pile.
+                Baseline();
+                Filter.DropBlock Block(long by, Config.TempBlockMode mode, double until = 0, bool online = false) =>
+                    new Filter.DropBlock { DroppedBy = by, Mode = mode, Until = until, DropperOnline = online };
+                Is("my pile stays", Filter.Why.DropBlock, Why("Coins", Block(me, Config.TempBlockMode.UntilGrabbed)));
+                f.SetOverride("Coins", Filter.ItemOverride.Always);
+                Is("my pile stays even if Always", Filter.Why.DropBlock, Why("Coins", Block(me, Config.TempBlockMode.UntilGrabbed)));
+                Baseline();
+                Is("no dropper: no block", Filter.Why.Auto, Why("Coins", Block(0, Config.TempBlockMode.UntilGrabbed)));
+                Is("someone else's pile, respected", Filter.Why.DropBlock, Why("Coins", Block(me + 1, Config.TempBlockMode.UntilGrabbed)));
+                cfg.DropBlocksApplyToOthers.Value = false;
+                Is("someone else's pile, not respected", Filter.Why.Auto, Why("Coins", Block(me + 1, Config.TempBlockMode.UntilGrabbed)));
+                Is("my own pile still stays", Filter.Why.DropBlock, Why("Coins", Block(me, Config.TempBlockMode.UntilGrabbed)));
+                Baseline();
+                Is("timed pile, running", Filter.Why.DropBlock, Why("Coins", Block(me, Config.TempBlockMode.Timed, now + 60)));
+                Is("timed pile, ended", Filter.Why.Auto, Why("Coins", Block(me, Config.TempBlockMode.Timed, now - 1)));
+                Is("until-logout pile, dropper on", Filter.Why.DropBlock, Why("Coins", Block(me, Config.TempBlockMode.UntilLogout, 0, true)));
+                Is("until-logout pile, dropper gone", Filter.Why.Auto, Why("Coins", Block(me, Config.TempBlockMode.UntilLogout, 0, false)));
+                cfg.SetCategoryAutoPick(Filter.Category.Treasure, false);
+                Is("ended pile falls back to its group", Filter.Why.CategoryOff, Why("Coins", Block(me, Config.TempBlockMode.Timed, now - 1)));
+
+                // Presets set every group, and Other items; per-item choices survive them.
+                foreach (var preset in new[] { Filter.Preset.Everything, Filter.Preset.LeaveJunk, Filter.Preset.ValuablesOnly, Filter.Preset.ManualOnly })
+                {
+                    Baseline();
+                    cfg.ApplyPreset(preset);
+                    foreach (var (cat, prefab) in reps)
+                        Is($"{preset}: {prefab}", Filter.Presets.AutoPicks(preset, cat) ? Filter.Why.Auto : Filter.Why.CategoryOff, Why(prefab));
+                    Is($"{preset}: {Other}", Filter.Presets.AutoPicksOther(preset) ? Filter.Why.Auto : Filter.Why.Uncategorized, Why(Other));
+                }
+                Is("Manual only picks nothing", false, Filter.Presets.AutoPicksOther(Filter.Preset.ManualOnly));
+                Is("Leave junk: Stone off", false, Filter.Presets.AutoPicks(Filter.Preset.LeaveJunk, Filter.Category.Stone));
+                Is("Leave junk: Coins on", true, Filter.Presets.AutoPicks(Filter.Preset.LeaveJunk, Filter.Category.Treasure));
+                Is("Valuables only: Food off", false, Filter.Presets.AutoPicks(Filter.Preset.ValuablesOnly, Filter.Category.Food));
+                Baseline();
+                f.SetOverride("Stone", Filter.ItemOverride.Always);
+                f.SetOverride("Coins", Filter.ItemOverride.Never);
+                cfg.ApplyPreset(Filter.Preset.ValuablesOnly);
+                Is("Always survives a preset", Filter.Why.Auto, Why("Stone"));
+                Is("Never survives a preset", Filter.Why.PrefabBlocked, Why("Coins"));
+            }
+            finally
+            {
+                foreach (var kv in saved) plugin.Config[kv.Key].BoxedValue = kv.Value;
+                f.ClearHolds();
+            }
+            return fails.Count == 0 ? $"ok {n}" : string.Join("\n", fails);
+        }
+
         /// <summary>Simulates the item unloading and loading again: vanilla's m_autoPickup resets to true.</summary>
         [TestHook("leaveit.forgetVanillaFlag")]
         static string ForgetVanillaFlag(Dictionary<string, object> args)

@@ -84,6 +84,7 @@ namespace LeaveIt.Config
             if (preset == Preset.Custom) return;
             foreach (var cat in Categories.All)
                 SetCategoryAutoPick(cat, Presets.AutoPicks(preset, cat));
+            AutoPickUncategorized.Value = Presets.AutoPicksOther(preset);
         }
     }
 

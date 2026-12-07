@@ -49,6 +49,18 @@
       "section": "Filter",
       "key": "AllowedPrefabs",
       "value": ""
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Filter",
+      "key": "AutoPickOther",
+      "value": "true"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Filter",
+      "key": "Preset",
+      "value": "Everything"
     }
   ],
   "setup": {

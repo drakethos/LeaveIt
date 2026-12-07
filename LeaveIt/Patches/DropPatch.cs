@@ -27,7 +27,10 @@ namespace LeaveIt.Patches
                 var mode = plugin.Settings.DefaultTempBlockMode.Value;
                 var until = mode == TempBlockMode.Timed ? DropBlocks.Now() + plugin.Settings.TempBlockMinutes.Value * 60.0 : 0.0;
                 // Dropping a type means "not this run": every one of that type is left, not just this pile.
-                plugin.Filter.HoldType(Utils.GetPrefabName(__instance.gameObject), mode, until);
+                // An item you set to "always" keeps being picked up; only this pile stays down.
+                var prefab = Utils.GetPrefabName(__instance.gameObject);
+                if (plugin.Filter.OverrideOf(prefab) != ItemOverride.Always)
+                    plugin.Filter.HoldType(prefab, mode, until);
                 if (DropBlocks.Write(__instance, player.GetPlayerID(), mode, until))
                     __instance.m_autoPickup = true; // our ZDO block decides from now on, so timed blocks can expire
             }
