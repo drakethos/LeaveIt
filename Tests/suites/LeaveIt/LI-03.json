@@ -2,20 +2,89 @@
   "name": "LI-03 a category switch leaves items, and turning it back on applies to items already down",
   "description": "Stones & rocks off: loose Stone stays down and Coins are still taken. Switching Stone back on picks up the Stone already lying there.",
   "steps": [
-    { "do": "clearinventory" },
-    { "do": "hook", "name": "leaveit.clearGround" },
-    { "do": "setconfig", "values": { "Categories/Stone": "false" } },
-    { "do": "hook", "name": "leaveit.spawnLoose", "args": { "prefab": "Stone", "count": 5 } },
-    { "do": "hook", "name": "leaveit.spawnLoose", "args": { "prefab": "Coins", "count": 5 } },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "leaveit.count", "args": { "prefab": "Stone" }, "expect": "inv=0 ground=5", "label": "stone left with the category off" },
-    { "do": "hook", "name": "leaveit.count", "args": { "prefab": "Coins" }, "expect": "inv=5 ground=0", "label": "coins still picked up" },
-    { "do": "setconfig", "values": { "Categories/Stone": "true" } },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "leaveit.count", "args": { "prefab": "Stone" }, "expect": "inv=5 ground=0", "label": "switching back on takes the stone already down" }
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Stone",
+        "count": 5
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Coins",
+        "count": 5
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=0 ground=5",
+      "label": "stone left with the category off"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "inv=5 ground=0",
+      "label": "coins still picked up"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "true"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=5 ground=0",
+      "label": "switching back on takes the stone already down"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "Leave It" },
-    { "check": "noErrors", "source": "Unity Log" }
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
   ]
 }

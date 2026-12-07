@@ -1,7 +1,11 @@
 {
-  "name": "LI-07 holding Alt+E blocks the whole item type, holding again allows it",
-  "description": "Real keys: look at loose Wood, hold Left Alt+E past HoldSeconds. Wood goes in BlockedPrefabs, no single-drop block is written, and auto-pickup leaves it. Holding again removes it and the wood is picked up. HoldSeconds is 1.5 here: TestLab adds ~0.25 s between steps, so the progress check needs room.",
+  "name": "LI-07 hold Alt+E on an item whose group is on: never, then back to the group",
+  "description": "Wood group on. Holding Alt+E (progress shows) sets Wood to never auto-picked (BlockedPrefabs) without a single-drop block. Holding again returns it to its group. HoldSeconds is 1.5 for the progress check (TestLab adds ~0.25 s per step). Looked at from 3 m, outside auto-pickup range. Vanilla auto-pickup is switched off for the hover checks so nothing is vacuumed up mid-test.",
   "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
     {
       "do": "releasekeys"
     },
@@ -15,10 +19,19 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Wood": "false",
+        "Categories/Wood": "true",
         "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
         "Keys/HoldSeconds": "1.5"
       }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "false"
+      },
+      "label": "vanilla auto-pickup off while checking (the gate doesn't depend on it)"
     },
     {
       "do": "hook",
@@ -29,13 +42,27 @@
       }
     },
     {
-      "do": "wait",
-      "seconds": 1.8
-    },
-    {
       "do": "lookat",
       "target": "Wood",
-      "distance": 1.6
+      "distance": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "auto",
+      "label": "group on: Wood is auto-picked"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "hold: never pick up",
+      "label": "hint offers never"
     },
     {
       "do": "holdkey",
@@ -63,12 +90,12 @@
     },
     {
       "do": "hook",
-      "name": "leaveit.prefabBlocked",
+      "name": "leaveit.cfg",
       "args": {
-        "prefab": "Wood"
+        "key": "Filter/BlockedPrefabs"
       },
-      "expect": "true",
-      "label": "hold blocked all Wood"
+      "expect": "Wood",
+      "label": "hold set Wood to never"
     },
     {
       "do": "hook",
@@ -80,23 +107,12 @@
       "label": "a hold is not also a tap"
     },
     {
-      "do": "setconfig",
-      "values": {
-        "Categories/Wood": "true"
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 2
-    },
-    {
       "do": "hook",
-      "name": "leaveit.count",
+      "name": "leaveit.gate",
       "args": {
         "prefab": "Wood"
       },
-      "expect": "inv=0 ground=4",
-      "label": "blocked type stays down"
+      "expect": "leave"
     },
     {
       "do": "hook",
@@ -104,8 +120,17 @@
       "args": {
         "prefab": "Wood"
       },
-      "contains": "Never auto-picked",
-      "label": "hover text shows the type block"
+      "contains": "Never auto-picked \u00b7 your choice",
+      "label": "hover says it's your choice"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "hold: follow Wood (on)",
+      "label": "hint offers back to the group"
     },
     {
       "do": "holdkey",
@@ -120,31 +145,37 @@
     },
     {
       "do": "hook",
-      "name": "leaveit.prefabBlocked",
+      "name": "leaveit.cfg",
       "args": {
-        "prefab": "Wood"
+        "key": "Filter/BlockedPrefabs"
       },
-      "expect": "false",
-      "label": "holding again allowed Wood"
-    },
-    {
-      "do": "wait",
-      "seconds": 3
+      "expect": "",
+      "label": "holding again returned Wood to its group"
     },
     {
       "do": "hook",
-      "name": "leaveit.count",
+      "name": "leaveit.gate",
       "args": {
         "prefab": "Wood"
       },
-      "expect": "inv=4 ground=0",
-      "label": "wood is picked up"
+      "expect": "auto"
     },
     {
       "do": "setconfig",
       "values": {
         "Filter/BlockedPrefabs": "",
         "Keys/HoldSeconds": "0.6"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
       }
     }
   ],

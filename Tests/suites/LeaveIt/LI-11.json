@@ -1,0 +1,262 @@
+{
+  "name": "LI-11 an item can be turned on while its group is off (and back)",
+  "description": "The bug: with the Stones & rocks group off you must still be able to auto-pick Stone. Hover names the group; holding Alt+E sets Stone to always (AllowedPrefabs) and it gets picked up; holding again returns it to the group. Adding Stone to AllowedPrefabs by config does the same. Coins show their Treasure group the same way. Vanilla auto-pickup is switched off for the hover checks so nothing is vacuumed up mid-test.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "false",
+        "Categories/Treasure": "true",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "false"
+      },
+      "label": "vanilla auto-pickup off while checking (the gate doesn't depend on it)"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Stone",
+        "count": 5
+      }
+    },
+    {
+      "do": "lookat",
+      "target": "Stone",
+      "distance": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "leave",
+      "label": "group off: Stone is left"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "Stones & rocks group is off",
+      "label": "hover names the group"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "hold: always pick up",
+      "label": "hint offers always"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt+E"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.3
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Filter/AllowedPrefabs"
+      },
+      "expect": "Stone",
+      "label": "hold set Stone to always"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "auto",
+      "label": "Stone is auto-picked though its group is off"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "Always auto-picked \u00b7 your choice"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "hold: follow Stones & rocks (off)"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt+E"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.3
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Filter/AllowedPrefabs"
+      },
+      "expect": "",
+      "label": "holding again returned Stone to its group"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "leave"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Filter/AllowedPrefabs": "Stone"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "auto",
+      "label": "AllowedPrefabs in the config beats the group too"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Stone",
+        "count": 3
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.count",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "inv=8 ground=0",
+      "label": "real auto-pickup takes Stone: the 5 already down and 3 new"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "false"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Filter/AllowedPrefabs": "",
+        "Categories/Treasure": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Coins",
+        "count": 4
+      }
+    },
+    {
+      "do": "lookat",
+      "target": "Coins",
+      "distance": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Coins"
+      },
+      "contains": "Treasure group is off",
+      "label": "Coins name their Treasure group"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "true",
+        "Categories/Treasure": "true",
+        "Filter/AllowedPrefabs": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

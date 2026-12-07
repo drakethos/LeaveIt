@@ -8,20 +8,19 @@ namespace LeaveIt.Filter
     /// <summary>
     /// Decides whether auto-pickup may take an item. Pure logic, no game types, so it can be tested outside
     /// Valheim. Rules are read live on every check, so a change applies to items already on the ground.
-    /// Order: drop block, then prefab block/allow lists, then categories.
+    /// Order: drop block, then "left this run" (a type you dropped), then prefab block/allow lists, then categories.
     /// </summary>
     public class FilterService
     {
         private readonly LeaveItConfig _config;
 
-        // Recent drops and pickups, newest first, for the quick menu
-        private readonly List<string> _recent = new List<string>();
-        private const int RecentLimit = 20;
-
         // Parsed CSV lists, refreshed when the config string changes
         private string _blockedCsv, _allowedCsv;
         private HashSet<string> _blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private HashSet<string> _allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Item types you dropped this session: "I don't want these right now". Session memory only, so a logout ends them.
+        private readonly Dictionary<string, TypeHold> _held = new Dictionary<string, TypeHold>(StringComparer.OrdinalIgnoreCase);
 
         public FilterService(LeaveItConfig config)
         {
@@ -39,8 +38,10 @@ namespace LeaveIt.Filter
 
             if (item.Drop != null && IsDropBlocked(item.Drop, localPlayerId, now)) return Why.DropBlock;
 
-            RefreshLists();
             var prefab = item.PrefabName ?? string.Empty;
+            if (IsTypeHeld(prefab, now)) return Why.LeftThisRun;
+
+            RefreshLists();
             if (_blocked.Contains(prefab)) return Why.PrefabBlocked;
             if (_allowed.Contains(prefab)) return Why.Auto;
 
@@ -67,6 +68,82 @@ namespace LeaveIt.Filter
             }
         }
 
+        /// <summary>You dropped this type: leave every one of them until the hold ends (mode decides how).</summary>
+        public void HoldType(string prefab, TempBlockMode mode, double until)
+        {
+            if (string.IsNullOrEmpty(prefab)) return;
+            _held[prefab] = new TypeHold { Mode = mode, Until = until };
+        }
+
+        public void ReleaseType(string prefab)
+        {
+            if (prefab != null) _held.Remove(prefab);
+        }
+
+        /// <summary>You picked one up by hand: "until I grab it" holds on that type end.</summary>
+        public void GrabbedByHand(string prefab)
+        {
+            if (prefab != null && _held.TryGetValue(prefab, out var h) && h.Mode == TempBlockMode.UntilGrabbed)
+                _held.Remove(prefab);
+        }
+
+        public bool IsTypeHeld(string prefab, double now)
+        {
+            if (string.IsNullOrEmpty(prefab) || !_held.TryGetValue(prefab, out var h)) return false;
+            if (h.Mode == TempBlockMode.Timed && now >= h.Until)
+            {
+                _held.Remove(prefab);
+                return false;
+            }
+            return true;
+        }
+
+        public TypeHold HoldOf(string prefab) => prefab != null && _held.TryGetValue(prefab, out var h) ? h : null;
+
+        public void ClearHolds() => _held.Clear();
+
+        /// <summary>Your own choice for one item type, over its group: Always (AllowedPrefabs) or Never (BlockedPrefabs).</summary>
+        public ItemOverride OverrideOf(string prefab)
+        {
+            RefreshLists();
+            prefab = prefab ?? string.Empty;
+            if (_blocked.Contains(prefab)) return ItemOverride.Never;
+            if (_allowed.Contains(prefab)) return ItemOverride.Always;
+            return ItemOverride.Group;
+        }
+
+        public void SetOverride(string prefab, ItemOverride value)
+        {
+            if (string.IsNullOrEmpty(prefab)) return;
+            RefreshLists();
+            var blocked = new HashSet<string>(_blocked, StringComparer.OrdinalIgnoreCase);
+            var allowed = new HashSet<string>(_allowed, StringComparer.OrdinalIgnoreCase);
+            blocked.Remove(prefab);
+            allowed.Remove(prefab);
+            if (value == ItemOverride.Never) blocked.Add(prefab);
+            if (value == ItemOverride.Always)
+            {
+                allowed.Add(prefab);
+                ReleaseType(prefab); // "always" also ends a "you dropped it" hold on that type
+            }
+            _config.BlockedPrefabs.Value = string.Join(",", blocked.OrderBy(s => s, StringComparer.OrdinalIgnoreCase));
+            _config.AllowedPrefabs.Value = string.Join(",", allowed.OrderBy(s => s, StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>What the item's group says with no override: its category (None = "other items") and whether that's on.</summary>
+        public (Category cat, bool on) GroupOf(ItemRef item)
+        {
+            var cat = Categories.Of(item);
+            return (cat, cat == Category.None ? _config.AutoPickUncategorized.Value : _config.CategoryAutoPick(cat));
+        }
+
+        /// <summary>The next step for the hold key: Group -> the opposite of the group; an override -> back to Group.</summary>
+        public ItemOverride NextOverride(ItemRef item)
+        {
+            if (OverrideOf(item.PrefabName) != ItemOverride.Group) return ItemOverride.Group;
+            return GroupOf(item).on ? ItemOverride.Never : ItemOverride.Always;
+        }
+
         public void SetPrefabBlocked(string prefabName, bool blocked)
         {
             RefreshLists();
@@ -80,15 +157,6 @@ namespace LeaveIt.Filter
             RefreshLists();
             return _blocked.Contains(prefabName ?? string.Empty);
         }
-
-        public void RecordRecent(string prefabName)
-        {
-            _recent.Remove(prefabName);
-            _recent.Insert(0, prefabName);
-            if (_recent.Count > RecentLimit) _recent.RemoveAt(_recent.Count - 1);
-        }
-
-        public IReadOnlyList<string> Recent => _recent;
 
         private void RefreshLists()
         {
@@ -114,6 +182,7 @@ namespace LeaveIt.Filter
     {
         Auto,
         DropBlock,
+        LeftThisRun,
         PrefabBlocked,
         CategoryOff,
         Uncategorized,
@@ -127,6 +196,22 @@ namespace LeaveIt.Filter
         public bool IsFood { get; set; }
         /// <summary>The temp block stored on the item's ZDO, or null when it has none.</summary>
         public DropBlock Drop { get; set; }
+    }
+
+    /// <summary>Your choice for one item type: follow its group, always auto-pick, or never.</summary>
+    public enum ItemOverride
+    {
+        Group,
+        Always,
+        Never,
+    }
+
+    /// <summary>A type you dropped this session, left until the hold ends.</summary>
+    public class TypeHold
+    {
+        public TempBlockMode Mode { get; set; }
+        /// <summary>Network time (seconds) when a Timed hold ends.</summary>
+        public double Until { get; set; }
     }
 
     /// <summary>A temp block as stored on the dropped item's ZDO.</summary>

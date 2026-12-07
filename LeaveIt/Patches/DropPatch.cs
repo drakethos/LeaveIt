@@ -21,11 +21,13 @@ namespace LeaveIt.Patches
                 var player = Player.m_localPlayer;
                 if (plugin == null || player == null || __instance == null) return;
 
-                plugin.Filter.RecordRecent(Utils.GetPrefabName(__instance.gameObject));
+                UI.RecentLog.Dropped(__instance);
                 if (!plugin.Settings.BlockOwnDrops.Value) return;
 
                 var mode = plugin.Settings.DefaultTempBlockMode.Value;
                 var until = mode == TempBlockMode.Timed ? DropBlocks.Now() + plugin.Settings.TempBlockMinutes.Value * 60.0 : 0.0;
+                // Dropping a type means "not this run": every one of that type is left, not just this pile.
+                plugin.Filter.HoldType(Utils.GetPrefabName(__instance.gameObject), mode, until);
                 if (DropBlocks.Write(__instance, player.GetPlayerID(), mode, until))
                     __instance.m_autoPickup = true; // our ZDO block decides from now on, so timed blocks can expire
             }

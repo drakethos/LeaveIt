@@ -1,6 +1,7 @@
 using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
+using UnityEngine;
 using LeaveIt.Config;
 using LeaveIt.Filter;
 using LeaveIt.Patches;
@@ -44,18 +45,32 @@ namespace LeaveIt
         }
 
         internal HoverKey Hover { get; } = new HoverKey();
+        internal LeaveItMenu Menu { get; } = new LeaveItMenu();
 
         private void Update()
         {
             try
             {
                 Hover.Update();
+                MenuKey();
             }
             catch (System.Exception e)
             {
                 LogOnce("update", $"Key handling failed: {e}");
             }
-            // TODO (M4): modifier + MenuKey opens the quick menu.
+        }
+
+        /// <summary>Modifier + MenuKey opens or closes the quick menu (vanilla's V toggle is skipped while the modifier is held).</summary>
+        private void MenuKey()
+        {
+            if (Player.m_localPlayer == null)
+            {
+                if (Menu.IsOpen) Menu.Close();
+                return;
+            }
+            if (!Input.GetKey(Settings.Modifier.Value) || !Input.GetKeyDown(Settings.MenuKey.Value)) return;
+            if (!Menu.IsOpen && HoverKey.InputBlocked()) return;
+            Menu.Toggle();
         }
 
         private void OnDestroy()

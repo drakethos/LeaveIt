@@ -43,6 +43,12 @@
       "section": "Keys",
       "key": "HoldSeconds",
       "value": "0.6"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Filter",
+      "key": "AllowedPrefabs",
+      "value": ""
     }
   ],
   "setup": {

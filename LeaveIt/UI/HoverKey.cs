@@ -115,15 +115,29 @@ namespace LeaveIt.UI
             return $"{name} left {Labels.ModeText(mode, plugin.Settings.TempBlockMinutes.Value)}";
         }
 
-        /// <summary>Hold: never auto-pick this item type, or allow it again. Returns the message shown.</summary>
+        /// <summary>
+        /// Hold: step this item type's own setting. Following its group -> the opposite of the group (always / never);
+        /// already set -> back to following the group. Returns the message shown.
+        /// </summary>
         public static string TogglePrefab(ItemDrop drop)
         {
             var filter = LeaveItPlugin.Instance.Filter;
-            var prefab = Utils.GetPrefabName(drop.gameObject);
+            var item = new ItemRef();
+            AutoPickupGate.Describe(drop, item, new DropBlock());
             var name = Labels.TypeName(drop);
-            var block = !filter.IsPrefabBlocked(prefab);
-            filter.SetPrefabBlocked(prefab, block);
-            return block ? $"{name}: never auto-picked" : $"{name}: auto-picked again";
+            var next = filter.NextOverride(item);
+            filter.SetOverride(item.PrefabName, next);
+            return OverrideMessage(filter, item, name, next);
+        }
+
+        public static string OverrideMessage(FilterService filter, ItemRef item, string name, ItemOverride value)
+        {
+            switch (value)
+            {
+                case ItemOverride.Always: return $"{name}: always auto-picked";
+                case ItemOverride.Never: return $"{name}: never auto-picked";
+                default: return $"{name}: follows {Labels.GroupName(item)} ({(filter.GroupOf(item).on ? "on" : "off")})";
+            }
         }
 
         public static void Notify(string message)
@@ -187,6 +201,36 @@ namespace LeaveIt.UI
             }
         }
 
+        /// <summary>"until you grab one", "7 min more", "until logout" for a type you dropped.</summary>
+        public static string HoldText(TypeHold h)
+        {
+            if (h == null) return "";
+            switch (h.Mode)
+            {
+                case TempBlockMode.Timed: return $"{Math.Max(1, (int)Math.Ceiling((h.Until - DropBlocks.Now()) / 60.0))} min more";
+                case TempBlockMode.UntilLogout: return "until logout";
+                default: return "until you grab one";
+            }
+        }
+
+        public static string GroupName(ItemRef item)
+        {
+            var cat = Categories.Of(item);
+            return cat == Category.None ? "Other items" : CategoryName(cat);
+        }
+
+        /// <summary>What holding the key does next: "always pick up Stone", "never pick up Wood", "follow Stones & rocks (off)".</summary>
+        public static string HoldVerb(ItemRef item, string name)
+        {
+            var filter = LeaveItPlugin.Instance.Filter;
+            switch (filter.NextOverride(item))
+            {
+                case ItemOverride.Always: return $"always pick up {name}";
+                case ItemOverride.Never: return $"never pick up {name}";
+                default: return $"follow {GroupName(item)} ({(filter.GroupOf(item).on ? "on" : "off")})";
+            }
+        }
+
         /// <summary>The lines LeaveIt adds under an item's hover text.</summary>
         public static string HoverLines(ItemDrop drop, ItemRef item, Why why, float holdProgress)
         {
@@ -202,29 +246,35 @@ namespace LeaveIt.UI
                         : item.Drop.Mode == TempBlockMode.UntilLogout ? "until logout" : "until grabbed";
                     sb.Append($"\n<color=#f0a184>Left · {left}</color>");
                     break;
+                case Why.LeftThisRun:
+                    sb.Append($"\n<color=#f0a184>You dropped {name} · left {HoldText(LeaveItPlugin.Instance.Filter.HoldOf(item.PrefabName))}</color>");
+                    break;
                 case Why.PrefabBlocked:
-                    sb.Append($"\n<color=#f0a184>Never auto-picked · all {name}</color>");
+                    sb.Append($"\n<color=#f0a184>Never auto-picked · your choice</color>");
                     break;
                 case Why.CategoryOff:
-                    sb.Append($"\n<color=#f0a184>Not auto-picked · {CategoryName(Categories.Of(item))} off</color>");
+                    sb.Append($"\n<color=#f0a184>Not auto-picked · {GroupName(item)} group is off</color>");
                     break;
                 case Why.Uncategorized:
-                    sb.Append("\n<color=#f0a184>Not auto-picked · other items off</color>");
+                    sb.Append("\n<color=#f0a184>Not auto-picked · Other items are off</color>");
+                    break;
+                case Why.Auto:
+                    if (LeaveItPlugin.Instance.Filter.OverrideOf(item.PrefabName) == ItemOverride.Always)
+                        sb.Append($"\n<color=#9fbf7a>Always auto-picked · your choice</color>");
                     break;
             }
 
+            var next = HoldVerb(item, name);
             if (holdProgress >= 0f)
             {
                 var filled = Mathf.RoundToInt(holdProgress * 8f);
-                var verb = why == Why.PrefabBlocked ? $"auto-pick {name} again" : $"never auto-pick any {name}";
-                sb.Append($"\n<color=#f3c873>Keep holding: {verb}</color> {new string('■', filled)}{new string('□', 8 - filled)}");
+                sb.Append($"\n<color=#f3c873>Keep holding: {next}</color> {new string('■', filled)}{new string('□', 8 - filled)}");
                 return sb.ToString();
             }
 
             var keys = KeyText(cfg.Modifier.Value, cfg.HoverKey.Value);
             var tap = why == Why.DropBlock ? "let it be picked" : "leave this";
-            var hold = why == Why.PrefabBlocked ? $"allow all {name}" : $"all {name}";
-            sb.Append($"\n[<color=yellow><b>{keys}</b></color>] Leave it  <size=80%>tap: {tap} · hold: {hold}</size>");
+            sb.Append($"\n[<color=yellow><b>{keys}</b></color>] Leave it  <size=80%>tap: {tap} · hold: {next}</size>");
             return sb.ToString();
         }
     }

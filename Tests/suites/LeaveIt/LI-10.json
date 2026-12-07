@@ -1,0 +1,31 @@
+{
+  "name": "LI-10 dropping a type leaves new ones too, until you grab one by hand",
+  "description": "The mining case: throw Wood out and fresh Wood on the ground is left as well. Picking one up by hand (E) ends it, and the next Wood is auto-picked again. The pile you threw stays where it is.",
+  "steps": [
+    { "do": "hook", "name": "leaveit.clearHolds" },
+    { "do": "releasekeys" },
+    { "do": "clearinventory" },
+    { "do": "hook", "name": "leaveit.clearGround" },
+    { "do": "setconfig", "values": { "Drops/StayDown": "UntilGrabbed", "Categories/Wood": "true", "Filter/BlockedPrefabs": "" } },
+    { "do": "give", "prefab": "Wood", "count": 10 },
+    { "do": "hook", "name": "leaveit.dropOwn", "args": { "prefab": "Wood" }, "expect": "dropped" },
+    { "do": "hook", "name": "leaveit.typeHeld", "args": { "prefab": "Wood" }, "expect": "true", "label": "dropping Wood left the type" },
+    { "do": "hook", "name": "leaveit.spawnLoose", "args": { "prefab": "Wood", "count": 4 } },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "leaveit.count", "args": { "prefab": "Wood" }, "expect": "inv=0 ground=14", "label": "fresh Wood is left too" },
+    { "do": "hook", "name": "leaveit.hoverText", "args": { "prefab": "Wood" }, "contains": "You dropped", "label": "hover text says why" },
+    { "do": "lookat", "target": "Wood", "distance": 1.5 },
+    { "do": "presskey", "button": "Use", "frames": 2 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "leaveit.typeHeld", "args": { "prefab": "Wood" }, "expect": "false", "label": "grabbing one by hand ended it" },
+    { "do": "hook", "name": "leaveit.spawnLoose", "args": { "prefab": "Wood", "count": 3 } },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "leaveit.count", "args": { "prefab": "Wood" }, "contains": "ground=10", "label": "the thrown pile is still down" },
+    { "do": "hook", "name": "leaveit.typeHeld", "args": { "prefab": "Wood" }, "expect": "false" },
+    { "do": "hook", "name": "leaveit.clearGround" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Leave It" },
+    { "check": "noErrors", "source": "Unity Log" }
+  ]
+}

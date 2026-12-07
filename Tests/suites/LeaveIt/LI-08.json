@@ -1,0 +1,243 @@
+{
+  "name": "LI-08 Alt+V opens the quick menu without touching vanilla's V; presets, switches and stay-down work",
+  "description": "Real keys and clicks. Alt+V opens and closes the menu and leaves vanilla auto-pickup alone; V alone still toggles vanilla. Clicking presets sets the categories, a category switch makes the preset Custom, and the stay-down buttons set the mode. TestLab's key presses don't reach ZInput buttons, so vanilla's toggle is pressed as the AutoPickup button.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "closeui"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Filter/Preset": "Everything",
+        "Categories/Stone": "true",
+        "Categories/Treasure": "true",
+        "Drops/StayDown": "UntilGrabbed"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
+      },
+      "expect": "true"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt"
+    },
+    {
+      "do": "presskey",
+      "button": "AutoPickup",
+      "frames": 2,
+      "label": "vanilla's AutoPickup button while Alt is held"
+    },
+    {
+      "do": "presskey",
+      "key": "V",
+      "frames": 2
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt",
+      "on": false
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuOpen",
+      "expect": "true",
+      "label": "Alt+V opened the menu"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "expect": "true",
+      "label": "Alt+V left vanilla auto-pickup on"
+    },
+    {
+      "do": "screenshot",
+      "name": "LI-08-menu"
+    },
+    {
+      "do": "click",
+      "button": "Valuables only"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Filter/Preset"
+      },
+      "expect": "ValuablesOnly",
+      "label": "preset saved"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Categories/Stone"
+      },
+      "expect": "False",
+      "label": "Valuables only turns Stone off"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Categories/Treasure"
+      },
+      "expect": "True",
+      "label": "and keeps Treasure on"
+    },
+    {
+      "do": "click",
+      "button": "Everything"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Categories/Stone"
+      },
+      "expect": "True",
+      "label": "Everything turns Stone back on"
+    },
+    {
+      "do": "click",
+      "button": "Stones & rocks"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Categories/Stone"
+      },
+      "expect": "False",
+      "label": "the Stones switch turns it off"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Filter/Preset"
+      },
+      "expect": "Custom",
+      "label": "a switch makes the preset Custom"
+    },
+    {
+      "do": "click",
+      "button": "Until logout"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Drops/StayDown"
+      },
+      "expect": "UntilLogout",
+      "label": "stay-down mode set"
+    },
+    {
+      "do": "click",
+      "button": "Until I grab one"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.cfg",
+      "args": {
+        "key": "Drops/StayDown"
+      },
+      "expect": "UntilGrabbed"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt"
+    },
+    {
+      "do": "presskey",
+      "key": "V",
+      "frames": 2
+    },
+    {
+      "do": "presskey",
+      "button": "AutoPickup",
+      "frames": 2,
+      "label": "vanilla's AutoPickup button while Alt is held"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt",
+      "on": false
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuOpen",
+      "expect": "false",
+      "label": "Alt+V closed the menu"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "expect": "true",
+      "label": "still left vanilla alone"
+    },
+    {
+      "do": "presskey",
+      "button": "AutoPickup",
+      "frames": 2
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "expect": "false",
+      "label": "V alone still toggles vanilla"
+    },
+    {
+      "do": "presskey",
+      "button": "AutoPickup",
+      "frames": 2
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "expect": "true"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuOpen",
+      "expect": "false",
+      "label": "V alone doesn't open the menu"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Filter/Preset": "Everything",
+        "Categories/Stone": "true"
+      }
+    },
+    {
+      "do": "releasekeys"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

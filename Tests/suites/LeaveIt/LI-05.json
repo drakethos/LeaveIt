@@ -3,6 +3,10 @@
   "description": "No block is written; only vanilla's flag holds the drop, and once that flag resets the stone is picked up again (the vanilla bug).",
   "steps": [
     {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
       "do": "clearinventory"
     },
     {

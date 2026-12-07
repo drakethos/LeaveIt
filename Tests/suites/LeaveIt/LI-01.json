@@ -3,6 +3,10 @@
   "description": "Drops 20 Stone through the real player drop path, checks the block is on the item, resets vanilla's m_autoPickup like an unload would, and checks auto-pickup still leaves it.",
   "steps": [
     {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
       "do": "clearinventory"
     },
     {

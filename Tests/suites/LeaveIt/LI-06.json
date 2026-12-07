@@ -3,6 +3,10 @@
   "description": "Real keys: look at loose Stone, hold Left Alt and tap E. The block goes on that drop (E doesn't pick it up), the hover text says so, and it stays down with Stones switched back on. A second tap clears it and auto-pickup takes it.",
   "steps": [
     {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
       "do": "releasekeys"
     },
     {

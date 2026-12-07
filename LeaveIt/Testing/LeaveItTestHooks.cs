@@ -144,6 +144,67 @@ namespace LeaveIt.Testing
             return go != null ? Utils.GetPrefabName(go.transform.root.gameObject) : "none";
         }
 
+        /// <summary>"true" while the quick menu is open.</summary>
+        [TestHook("leaveit.menuOpen")]
+        static string MenuOpen(Dictionary<string, object> args) => LeaveItPlugin.Instance.Menu.IsOpen ? "true" : "false";
+
+        /// <summary>Closes the quick menu if it is open.</summary>
+        [TestHook("leaveit.menuClose")]
+        static string MenuClose(Dictionary<string, object> args)
+        {
+            LeaveItPlugin.Instance.Menu.Close();
+            return "closed";
+        }
+
+        /// <summary>All text in the quick menu (refreshed first).</summary>
+        [TestHook("leaveit.menuText")]
+        static string MenuText(Dictionary<string, object> args)
+        {
+            LeaveItPlugin.Instance.Menu.Refresh();
+            return LeaveItPlugin.Instance.Menu.AllText();
+        }
+
+        /// <summary>Vanilla's auto-pickup switch (V). With "set": true/false, sets it first.</summary>
+        [TestHook("leaveit.vanillaAuto")]
+        static string VanillaAuto(Dictionary<string, object> args)
+        {
+            // Player.m_enableAutoPickup is private in the live game.
+            ref var on = ref HarmonyLib.AccessTools.StaticFieldRefAccess<Player, bool>("m_enableAutoPickup");
+            var set = S(args, "set");
+            if (set.Length > 0) on = set == "true";
+            return on ? "true" : "false";
+        }
+
+        /// <summary>A LeaveIt config value by "Section/Key".</summary>
+        [TestHook("leaveit.cfg")]
+        static string Cfg(Dictionary<string, object> args)
+        {
+            var parts = S(args, "key").Split('/');
+            var entry = LeaveItPlugin.Instance.Config[parts[0], parts[1]];
+            return Convert.ToString(entry.BoxedValue, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Ends every "left this run" hold (types you dropped).</summary>
+        [TestHook("leaveit.clearHolds")]
+        static string ClearHolds(Dictionary<string, object> args)
+        {
+            LeaveItPlugin.Instance.Filter.ClearHolds();
+            return "cleared";
+        }
+
+        /// <summary>"true" while a type you dropped is still left this run.</summary>
+        [TestHook("leaveit.typeHeld")]
+        static string TypeHeld(Dictionary<string, object> args) =>
+            LeaveItPlugin.Instance.Filter.IsTypeHeld(S(args, "prefab"), DropBlocks.Now()) ? "true" : "false";
+
+        /// <summary>Clears the recent drops / pickups list.</summary>
+        [TestHook("leaveit.clearRecent")]
+        static string ClearRecent(Dictionary<string, object> args)
+        {
+            UI.RecentLog.Clear();
+            return "cleared";
+        }
+
         /// <summary>Simulates the item unloading and loading again: vanilla's m_autoPickup resets to true.</summary>
         [TestHook("leaveit.forgetVanillaFlag")]
         static string ForgetVanillaFlag(Dictionary<string, object> args)

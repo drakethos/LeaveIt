@@ -59,6 +59,8 @@
     <Compile Include="UI\HoverKey.cs" />
     <Compile Include="Patches\HoverPatches.cs" />
     <Compile Include="UI\LeaveItMenu.cs" />
+    <Compile Include="UI\RecentLog.cs" />
+    <Compile Include="Patches\MenuKeyPatches.cs" />
     <Compile Include="Testing\LeaveItTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
   <ItemGroup>
