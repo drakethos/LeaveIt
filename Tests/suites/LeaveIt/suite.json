@@ -1,0 +1,22 @@
+{
+  "name": "LeaveIt",
+  "description": "Leave It M2: your own drops stay on the ground (block saved on the item's ZDO, even after vanilla's flag resets), loose loot is still auto-picked, category switches and the blocked-prefab list stop auto-pickup and apply to items already on the ground, and LeaveMyDrops off is vanilla.",
+  "requireMods": [
+    {
+      "guid": "com.drakemods.leaveit",
+      "minVersion": "0.1.0"
+    }
+  ],
+  "configOverrides": [
+    { "guid": "com.drakemods.leaveit", "section": "Drops", "key": "LeaveMyDrops", "value": "true" },
+    { "guid": "com.drakemods.leaveit", "section": "Drops", "key": "StayDown", "value": "UntilGrabbed" },
+    { "guid": "com.drakemods.leaveit", "section": "Filter", "key": "BlockedPrefabs", "value": "" },
+    { "guid": "com.drakemods.leaveit", "section": "Categories", "key": "Stone", "value": "true" }
+  ],
+  "setup": {
+    "timeOfDay": 0.5,
+    "freezeTime": 1,
+    "god": 1,
+    "hideUnlockPopups": 1
+  }
+}

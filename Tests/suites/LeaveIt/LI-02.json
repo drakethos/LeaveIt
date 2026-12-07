@@ -1,0 +1,15 @@
+{
+  "name": "LI-02 loose loot is still auto-picked",
+  "description": "Control: Stone that you didn't drop is picked up as usual.",
+  "steps": [
+    { "do": "clearinventory" },
+    { "do": "hook", "name": "leaveit.clearGround" },
+    { "do": "hook", "name": "leaveit.spawnLoose", "args": { "prefab": "Stone", "count": 5 }, "expect": "loose" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "leaveit.count", "args": { "prefab": "Stone" }, "expect": "inv=5 ground=0", "label": "loose stone was picked up" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Leave It" },
+    { "check": "noErrors", "source": "Unity Log" }
+  ]
+}
