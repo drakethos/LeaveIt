@@ -1,0 +1,68 @@
+# Leave It: Plan
+
+A Valheim BepInEx mod that gives players a fast way to block or allow auto-pickup for specific items, with temporary blocks, presets, categories, and optional server enforcement.
+
+## Goals
+
+- Block or unblock an item in the world in one keypress (hover, then rebindable key).
+- Quick menu (rebindable, tied to Valheim's auto-pickup key) with presets, categories, and recent drops.
+- Temporary blocks that last until something specific happens, not just until you leave a zone.
+- Category modes, including "everything except valuables."
+- Config-backed settings, with an optional server-enforced layer for roleplay servers.
+- Own UI built in code. No ModLib dependency.
+
+## Non-goals (for now)
+
+- Replacing Valheim's auto-pickup system.
+- Controller support (later, after keyboard works).
+- Cross-mod UI framework.
+
+## Core features
+
+1. **Hover toggle**: hover a dropped item, press the block key (default TBD, avoid Shift combos others use). Toggles that instance or its prefab, depending on the setting.
+2. **Quick menu**: opens on the auto-pickup key (or a bound key). Shows:
+   - Recent drops and pickups
+   - Categories with on/off per category
+   - Presets (e.g., "Keep rocks off," "Valuables only")
+3. **Temp blocks** (instance-level):
+   - Until I grab it myself
+   - For N minutes
+   - Until logout or server change
+   - Permanent (becomes a prefab or category block, not a temp block)
+4. **Categories**: data-driven list mapping category names to prefab names. Includes an "allow only valuables" mode, with "valuables" defined by a configurable tag list.
+5. **Persistence**: BepInEx config for client defaults. Per-instance blocks are session-scoped unless the server stores them.
+6. **Server enforcement** (optional): server-side rejection of pickups for blocked items. Requires the mod on the server.
+
+## Architecture
+
+- `LeaveItPlugin`: BepInEx entry point, config binding, Harmony setup.
+- `Config/`: typed config entries and keybind definitions.
+- `Filter/`: block model (instance blocks, prefab blocks, categories, presets) and the decision logic: `ShouldAutoPickup(item)`.
+- `Patches/`: Harmony patches for pickup, drop, and hover. Stubs only for now.
+- `UI/`: quick menu and hover label, built with Unity UI in code.
+- `Server/`: server-side authority and RPC stubs for enforcement.
+
+## Milestones
+
+1. **Stubs** (this commit): project file, config, filter model, patch and UI stubs, server stub.
+2. **Client filter**: prefab-level block and allow lists working with the existing auto-pickup patch.
+3. **Hover toggle**: block key on hover, with a hover label.
+4. **Quick menu**: categories, presets, and recent drops.
+5. **Temp blocks**: instance tracking on drop, timer and "until grab" expiry.
+6. **Server enforcement**: server-side rules and RPC sync.
+7. **Polish**: config migration, conflict checks, docs, test pass with non-technical testers.
+
+## Open questions
+
+- Exact Valheim methods to patch for auto-pickup and drop. To be confirmed against the game assembly before milestone 2. Stubs mark them as TODO.
+- Default keys. Must avoid conflicts with Valheim's interact keys and with common Shift combos.
+- How to identify a dropped instance reliably across clients (ZDO ID vs. another key).
+- Which items count as "valuables" by default.
+- Whether server-enforced blocks override a client's own settings or merge.
+- Test strategy: a test lab mode, if it fits the Drakes Test Lab approach.
+
+## Build
+
+- Target: .NET Framework 4.6.2 (Valheim's runtime).
+- Reference paths come from the `ValheimDir` property in `LeaveIt/LeaveIt.csproj`. Set it to your Valheim install.
+- Dependencies: BepInEx, Harmony (bundled with BepInEx), and Valheim's game assemblies. No ModLib.
