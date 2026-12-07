@@ -1,0 +1,20 @@
+<Project>
+  <!-- The quick menu uses the DrakeMods UI toolkit (UkWindow): grafted from DrakeModsLibs' UI module at build time
+       (DrakeLibsModules), so players never install DrakeModsLibs. -->
+  <PropertyGroup>
+    <ThunderstoreName>LeaveIt</ThunderstoreName>
+    <ThunderstoreAuthor>DrakeMods</ThunderstoreAuthor>
+    <RootNamespace>LeaveIt</RootNamespace>
+    <AssemblyName>LeaveIt</AssemblyName>
+    <Version>0.1.0</Version>
+    <BepInPluginName>Leave It</BepInPluginName>
+    <BepInGuid>com.drakemods.leaveit</BepInGuid>
+    <ModInfoClass>LeaveItPlugin</ModInfoClass>
+    <Description>Choose what auto-pickup takes: things you drop stay down, block items with one key, categories, presets and optional server rules.</Description>
+    <DrakeLibsModules>UI</DrakeLibsModules>
+    <WebsiteUrl>https://github.com/drakethos/LeaveIt</WebsiteUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ThunderstoreDependency Include="denikson-BepInExPack_Valheim-5.4.2351" />
+  </ItemGroup>
+</Project>

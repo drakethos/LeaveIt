@@ -52,6 +52,20 @@ A Valheim BepInEx mod that gives players a fast way to block or allow auto-picku
 6. **Server enforcement**: server-side rules and RPC sync.
 7. **Polish**: config migration, conflict checks, docs, test pass with non-technical testers.
 
+## Decisions (2026-12-06)
+
+- **UI comes from DrakeModsLibs, grafted in, with no dependency.** LeaveIt sets `DrakeLibsModules=UI` and imports `DrakeModsLibs.Graft.targets`, the same way DrakesServerTeams-graft does. ILRepack merges the UkWindow toolkit into LeaveIt.dll, so players never install DrakeModsLibs. (The graft targets currently exist only on the Libs `feature/libs-modules` branch, in the `DrakeModsLibs-graft` checkout.) This replaces "no ModLib".
+- **Temp blocks are stored on the dropped item's ZDO.** Vanilla's re-pickup guard is a non-saved `m_autoPickup` flag that resets when the object unloads; this is why thrown rocks come back. A ZDO field survives unload and relog, and every client and the server can see it.
+- **Every drop gets a temp block by default.** Its length is chosen in the menu: until grabbed by hand, timed, or until logout. Picking the item up by hand (E) clears the block.
+- **Whether a temp block stops other players' auto-pickup** is a config option (server-synced).
+- **Quick menu key:** a modifier (Left Alt by default, configurable) + V. Tapping V alone stays vanilla. Not Shift, because Shift is Valheim's run key.
+- **Menu layout:** a compact side panel docked on the right, showing presets, recent drops and pickups, categories, and how long dropped items stay down.
+- **Valuables:** an "All valuables" master toggle over three sub-groups: Treasure (coins, amber, pearls, rubies), Metals (ores, scrap, bars), and Rare drops (boss items, teleport-locked loot). Trophies, food, stone, wood, mob scraps and seeds are their own categories.
+- **Hover key:** modifier + E. A tap leaves this drop. A hold (~0.6 s, with a progress ring) blocks the whole prefab.
+- **Ground marker:** configurable (`Badge | Ring | Dim | RevealOnModifier | Off`), default **Badge**: a small icon over each left item within about 10 m that fades with distance.
+- **Server rules merge with player rules:** server blocks show a lock and can't be undone, and players block anything else themselves. Server rules only stop *auto*-pickup; picking up by hand is always allowed.
+- **Mockup:** https://claude.ai/artifact/FamY9rii2AqxK6WJ6wD14V
+
 ## Open questions
 
 - Exact Valheim methods to patch for auto-pickup and drop. To be confirmed against the game assembly before milestone 2. Stubs mark them as TODO.

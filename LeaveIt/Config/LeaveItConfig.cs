@@ -1,54 +1,89 @@
+using System.Collections.Generic;
 using BepInEx.Configuration;
+using LeaveIt.Filter;
 using UnityEngine;
 
 namespace LeaveIt.Config
 {
-    /// <summary>
-    /// Typed wrapper around BepInEx config entries.
-    /// Defaults are placeholders until the key layout is settled (see PLAN.md, open questions).
-    /// </summary>
+    /// <summary>Typed wrapper around BepInEx config entries. See PLAN.md, Decisions.</summary>
     public class LeaveItConfig
     {
-        // Keys
-        public ConfigEntry<KeyCode> BlockHoverKey { get; }
-        public ConfigEntry<KeyCode> QuickMenuKey { get; }
+        // Keys: modifier + key. Shift is Valheim's run key, so the default modifier is Left Alt.
+        public ConfigEntry<KeyCode> Modifier { get; }
+        public ConfigEntry<KeyCode> HoverKey { get; }
+        public ConfigEntry<KeyCode> MenuKey { get; }
+        public ConfigEntry<float> HoldSeconds { get; }
 
-        // Temp block defaults
+        // Things I drop
+        public ConfigEntry<bool> BlockOwnDrops { get; }
         public ConfigEntry<TempBlockMode> DefaultTempBlockMode { get; }
         public ConfigEntry<int> TempBlockMinutes { get; }
+        public ConfigEntry<bool> DropBlocksApplyToOthers { get; }
 
-        // Categories and presets (stored as comma-separated lists for now)
-        public ConfigEntry<string> ValuablesTags { get; }
+        // Filter
+        public ConfigEntry<Preset> ActivePreset { get; }
         public ConfigEntry<string> BlockedPrefabs { get; }
         public ConfigEntry<string> AllowedPrefabs { get; }
-        public ConfigEntry<FilterMode> ActiveFilterMode { get; }
+        public ConfigEntry<bool> AutoPickUncategorized { get; }
+        private readonly Dictionary<Category, ConfigEntry<bool>> _categories = new Dictionary<Category, ConfigEntry<bool>>();
+
+        // Visuals
+        public ConfigEntry<GroundMarker> Marker { get; }
 
         // Server enforcement
         public ConfigEntry<bool> ServerEnforcementEnabled { get; }
 
         public LeaveItConfig(ConfigFile file)
         {
-            BlockHoverKey = file.Bind("Keys", "BlockHoverKey", KeyCode.E,
-                "Key to block or unblock the hovered dropped item. Placeholder: not final, check conflicts.");
-            QuickMenuKey = file.Bind("Keys", "QuickMenuKey", KeyCode.V,
-                "Key to open the quick menu. Placeholder: should hook into Valheim's auto-pickup key.");
+            Modifier = file.Bind("Keys", "Modifier", KeyCode.LeftAlt,
+                "Held with the hover key and the menu key. Not Shift by default: Shift is Valheim's run key.");
+            HoverKey = file.Bind("Keys", "HoverKey", KeyCode.E,
+                "With the modifier, on a dropped item: tap leaves this drop, hold never auto-picks that item type.");
+            MenuKey = file.Bind("Keys", "MenuKey", KeyCode.V,
+                "With the modifier: opens the quick menu. V alone stays Valheim's auto-pickup toggle.");
+            HoldSeconds = file.Bind("Keys", "HoldSeconds", 0.6f,
+                new ConfigDescription("How long to hold the hover key to block the whole item type.", new AcceptableValueRange<float>(0.2f, 2f)));
 
-            DefaultTempBlockMode = file.Bind("TempBlock", "DefaultMode", TempBlockMode.UntilGrabbed,
-                "How long a temporary block lasts by default.");
-            TempBlockMinutes = file.Bind("TempBlock", "Minutes", 10,
-                "Minutes for a timed temporary block (used when mode is Timed).");
+            BlockOwnDrops = file.Bind("Drops", "LeaveMyDrops", true,
+                "Items you drop or throw out stay on the ground until the block ends.");
+            DefaultTempBlockMode = file.Bind("Drops", "StayDown", TempBlockMode.UntilGrabbed,
+                "How long a dropped item stays blocked: until you grab it by hand, for a number of minutes, or until you log out.");
+            TempBlockMinutes = file.Bind("Drops", "Minutes", 10,
+                new ConfigDescription("Minutes for StayDown = Timed.", new AcceptableValueRange<int>(1, 240)));
+            DropBlocksApplyToOthers = file.Bind("Drops", "OthersRespectMyDrops", true,
+                "Other players' auto-pickup also leaves your dropped items alone (they need Leave It too). They can still grab them by hand.");
 
-            ValuablesTags = file.Bind("Categories", "ValuablesPrefabs", "",
-                "Comma-separated prefab names counted as valuables for the 'all but valuables' mode.");
+            ActivePreset = file.Bind("Filter", "Preset", Preset.Everything,
+                "Last preset picked in the quick menu. Custom = the category switches below.");
             BlockedPrefabs = file.Bind("Filter", "BlockedPrefabs", "",
-                "Comma-separated prefab names never auto-picked up.");
+                "Comma-separated prefab names never auto-picked (wins over categories).");
             AllowedPrefabs = file.Bind("Filter", "AllowedPrefabs", "",
-                "Comma-separated prefab names allowed when the filter is in allow-list mode.");
-            ActiveFilterMode = file.Bind("Filter", "Mode", FilterMode.BlockList,
-                "BlockList: pick up everything except the blocked list. AllowList: pick up only the allowed list.");
+                "Comma-separated prefab names always auto-picked (wins over categories).");
+            AutoPickUncategorized = file.Bind("Filter", "AutoPickOther", true,
+                "Auto-pick items that are in no category.");
+            foreach (var cat in Categories.All)
+                _categories[cat] = file.Bind("Categories", cat.ToString(), true, $"Auto-pick {cat}.");
+
+            Marker = file.Bind("Visuals", "GroundMarker", GroundMarker.Badge,
+                "How a left item shows on the ground: Badge, Ring, Dim, RevealOnModifier, or Off.");
 
             ServerEnforcementEnabled = file.Bind("Server", "EnforceServerRules", false,
-                "When true and the server runs Leave It, the server rejects blocked pickups. Stub.");
+                "When true and the server runs Leave It, the server's blocked list is locked for every player. Not built yet.");
+        }
+
+        public bool CategoryAutoPick(Category c) => !_categories.TryGetValue(c, out var e) || e.Value;
+
+        public void SetCategoryAutoPick(Category c, bool value)
+        {
+            if (_categories.TryGetValue(c, out var e)) e.Value = value;
+        }
+
+        public void ApplyPreset(Preset preset)
+        {
+            ActivePreset.Value = preset;
+            if (preset == Preset.Custom) return;
+            foreach (var cat in Categories.All)
+                SetCategoryAutoPick(cat, Presets.AutoPicks(preset, cat));
         }
     }
 
@@ -59,9 +94,12 @@ namespace LeaveIt.Config
         UntilLogout
     }
 
-    public enum FilterMode
+    public enum GroundMarker
     {
-        BlockList,
-        AllowList
+        Badge,
+        Ring,
+        Dim,
+        RevealOnModifier,
+        Off
     }
 }

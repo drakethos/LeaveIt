@@ -6,19 +6,22 @@ using LeaveIt.Config;
 namespace LeaveIt.Filter
 {
     /// <summary>
-    /// Decides whether an item may be auto-picked up. Pure logic, no game types,
-    /// so it can be tested outside Valheim.
+    /// Decides whether auto-pickup may take an item. Pure logic, no game types, so it can be tested outside
+    /// Valheim. Rules are read live on every check, so a change applies to items already on the ground.
+    /// Order: drop block, then prefab block/allow lists, then categories.
     /// </summary>
     public class FilterService
     {
         private readonly LeaveItConfig _config;
 
-        // Session-scoped instance blocks (dropped object id -> block info)
-        private readonly Dictionary<long, InstanceBlock> _instanceBlocks = new Dictionary<long, InstanceBlock>();
-
         // Recent drops and pickups, newest first, for the quick menu
         private readonly List<string> _recent = new List<string>();
         private const int RecentLimit = 20;
+
+        // Parsed CSV lists, refreshed when the config string changes
+        private string _blockedCsv, _allowedCsv;
+        private HashSet<string> _blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private HashSet<string> _allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public FilterService(LeaveItConfig config)
         {
@@ -26,39 +29,52 @@ namespace LeaveIt.Filter
         }
 
         /// <summary>True if the auto-pickup system may take this item.</summary>
-        public bool ShouldAutoPickup(ItemRef item)
+        public bool ShouldAutoPickup(ItemRef item, long localPlayerId, double now)
         {
             if (item == null) return false;
 
-            if (_instanceBlocks.TryGetValue(item.InstanceId, out var block))
-            {
-                if (!block.IsExpired(DateTime.UtcNow)) return false;
-                _instanceBlocks.Remove(item.InstanceId);
-            }
+            if (item.Drop != null && IsDropBlocked(item.Drop, localPlayerId, now)) return false;
 
-            var blocked = Split(_config.BlockedPrefabs.Value);
-            var allowed = Split(_config.AllowedPrefabs.Value);
+            RefreshLists();
+            var prefab = item.PrefabName ?? string.Empty;
+            if (_blocked.Contains(prefab)) return false;
+            if (_allowed.Contains(prefab)) return true;
 
-            switch (_config.ActiveFilterMode.Value)
+            var cat = Categories.Of(item);
+            if (cat == Category.None) return _config.AutoPickUncategorized.Value;
+            return _config.CategoryAutoPick(cat);
+        }
+
+        /// <summary>A temp block written on the dropped item. Expired or foreign blocks don't count.</summary>
+        public bool IsDropBlocked(DropBlock block, long localPlayerId, double now)
+        {
+            if (block.DroppedBy == 0) return false;
+            if (block.DroppedBy != localPlayerId && !_config.DropBlocksApplyToOthers.Value) return false;
+            switch (block.Mode)
             {
-                case FilterMode.AllowList:
-                    return allowed.Contains(item.PrefabName);
-                case FilterMode.BlockList:
+                case TempBlockMode.Timed:
+                    return now < block.Until;
+                case TempBlockMode.UntilLogout:
+                    return block.DropperOnline;
+                case TempBlockMode.UntilGrabbed:
                 default:
-                    return !blocked.Contains(item.PrefabName);
+                    // Cleared by the grab itself: picking the item up removes it from the world.
+                    return true;
             }
         }
 
-        /// <summary>Temp-block a specific dropped object, e.g. a rock you just threw out.</summary>
-        public void BlockInstance(long instanceId, TempBlockMode mode)
+        public void SetPrefabBlocked(string prefabName, bool blocked)
         {
-            _instanceBlocks[instanceId] = new InstanceBlock(mode, _config.TempBlockMinutes.Value);
+            RefreshLists();
+            var list = new HashSet<string>(_blocked, StringComparer.OrdinalIgnoreCase);
+            if (blocked) list.Add(prefabName); else list.Remove(prefabName);
+            _config.BlockedPrefabs.Value = string.Join(",", list.OrderBy(s => s, StringComparer.OrdinalIgnoreCase));
         }
 
-        /// <summary>Called when the player manually grabs an item. Clears its temp block.</summary>
-        public void ClearInstance(long instanceId)
+        public bool IsPrefabBlocked(string prefabName)
         {
-            _instanceBlocks.Remove(instanceId);
+            RefreshLists();
+            return _blocked.Contains(prefabName ?? string.Empty);
         }
 
         public void RecordRecent(string prefabName)
@@ -69,6 +85,14 @@ namespace LeaveIt.Filter
         }
 
         public IReadOnlyList<string> Recent => _recent;
+
+        private void RefreshLists()
+        {
+            var b = _config.BlockedPrefabs.Value;
+            if (!ReferenceEquals(b, _blockedCsv)) { _blockedCsv = b; _blocked = Split(b); }
+            var a = _config.AllowedPrefabs.Value;
+            if (!ReferenceEquals(a, _allowedCsv)) { _allowedCsv = a; _allowed = Split(a); }
+        }
 
         private static HashSet<string> Split(string csv)
         {
@@ -84,25 +108,21 @@ namespace LeaveIt.Filter
     /// <summary>Game-agnostic view of an item. The patch layer fills this in from Valheim types.</summary>
     public class ItemRef
     {
-        public long InstanceId { get; set; }
         public string PrefabName { get; set; }
+        public bool IsTrophy { get; set; }
+        public bool IsFood { get; set; }
+        /// <summary>The temp block stored on the item's ZDO, or null when it has none.</summary>
+        public DropBlock Drop { get; set; }
     }
 
-    internal class InstanceBlock
+    /// <summary>A temp block as stored on the dropped item's ZDO.</summary>
+    public class DropBlock
     {
-        private readonly TempBlockMode _mode;
-        private readonly DateTime _expiresAt;
-
-        public InstanceBlock(TempBlockMode mode, int minutes)
-        {
-            _mode = mode;
-            _expiresAt = mode == TempBlockMode.Timed
-                ? DateTime.UtcNow.AddMinutes(minutes)
-                : DateTime.MaxValue;
-        }
-
-        // UntilGrabbed and UntilLogout never expire on their own. They are cleared
-        // by ClearInstance (grab) or by session reset (logout).
-        public bool IsExpired(DateTime now) => _mode == TempBlockMode.Timed && now >= _expiresAt;
+        public long DroppedBy { get; set; }
+        public TempBlockMode Mode { get; set; }
+        /// <summary>Network time (seconds) when a Timed block ends.</summary>
+        public double Until { get; set; }
+        /// <summary>For UntilLogout: true while the dropper's session that made the block is still running.</summary>
+        public bool DropperOnline { get; set; }
     }
 }

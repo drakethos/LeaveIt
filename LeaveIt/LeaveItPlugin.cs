@@ -8,31 +8,39 @@ using LeaveIt.UI;
 
 namespace LeaveIt
 {
-    [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    public class LeaveItPlugin : BaseUnityPlugin
+    // GUID / ModName / Version come from the generated ModInfo.g.cs (mod.package.props).
+    [BepInPlugin(GUID, ModName, Version)]
+    public partial class LeaveItPlugin : BaseUnityPlugin
     {
-        public const string PluginGuid = "drakes.leaveit";
-        public const string PluginName = "Leave It";
-        public const string PluginVersion = "0.1.0";
 
         public static LeaveItPlugin Instance { get; private set; }
 
         public LeaveItConfig Settings { get; private set; }
         public FilterService Filter { get; private set; }
 
+        internal static BepInEx.Logging.ManualLogSource Log { get; private set; }
+        private static readonly System.Collections.Generic.HashSet<string> _loggedOnce = new System.Collections.Generic.HashSet<string>();
+
         private Harmony _harmony;
 
         private void Awake()
         {
             Instance = this;
+            Log = Logger;
             Settings = new LeaveItConfig(Config);
             Filter = new FilterService(Settings);
 
-            _harmony = new Harmony(PluginGuid);
+            _harmony = new Harmony(GUID);
             _harmony.PatchAll();
 
-            // Stubs: UI and server sync are wired here once implemented.
-            Logger.LogInfo($"{PluginName} {PluginVersion} loaded (stub).");
+            // UI (M3/M4) and server sync (M6) are wired here once built.
+            Logger.LogInfo($"{ModName} {Version} loaded.");
+        }
+
+        /// <summary>Logs a warning once per key, for errors inside per-frame hooks.</summary>
+        internal static void LogOnce(string key, string message)
+        {
+            if (_loggedOnce.Add(key)) Log?.LogWarning(message);
         }
 
         private void Update()

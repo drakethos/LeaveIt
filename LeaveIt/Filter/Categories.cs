@@ -1,30 +1,107 @@
+using System;
 using System.Collections.Generic;
 
 namespace LeaveIt.Filter
 {
+    /// <summary>Category keys. Each one is an "auto-pick" switch in the quick menu and the config.</summary>
+    public enum Category
+    {
+        None,
+        Treasure,
+        Metals,
+        RareDrops,
+        Stone,
+        Wood,
+        MobScraps,
+        Food,
+        Trophies,
+        Seeds,
+    }
+
     /// <summary>
-    /// Category definitions for the quick menu. Stubs only: real prefab lists come
-    /// from a data file once the item list is checked against the game.
+    /// Maps an item to its category. Prefab names are checked first, then the item's type, so modded items
+    /// still fall into Trophies or Food. Pure data: no game types.
     /// </summary>
     public static class Categories
     {
-        public static readonly IReadOnlyDictionary<string, string[]> Defaults =
-            new Dictionary<string, string[]>
-            {
-                // Placeholder prefab names. Confirm against the game before shipping.
-                { "Stones and rocks", new[] { "Stone", "Rock" } },
-                { "Wood", new[] { "Wood", "FineWood", "RoundLog" } },
-                { "Ores", new[] { "Copper", "Tin", "Iron", "Silver" } },
-                { "Trophies", new string[0] },
-                { "Food", new string[0] },
-            };
+        /// <summary>The three groups under "All valuables".</summary>
+        public static readonly Category[] Valuables = { Category.Treasure, Category.Metals, Category.RareDrops };
 
-        public static readonly string[] Presets =
+        public static readonly Category[] All =
         {
-            "Everything",
-            "Everything except valuables",
-            "Valuables only",
-            "Nothing (manual pickup only)",
+            Category.Treasure, Category.Metals, Category.RareDrops, Category.Stone, Category.Wood,
+            Category.MobScraps, Category.Food, Category.Trophies, Category.Seeds,
         };
+
+        // Vanilla prefab names. Players can add more through the config (BlockedPrefabs / AllowedPrefabs).
+        static readonly Dictionary<string, Category> ByPrefab = Build(
+            (Category.Treasure, new[] { "Coins", "Amber", "AmberPearl", "Ruby", "SilverNecklace" }),
+            (Category.Metals, new[]
+            {
+                "CopperOre", "TinOre", "IronScrap", "IronOre", "SilverOre", "BlackMetalScrap", "FlametalOre", "FlametalOreNew",
+                "CopperScrap", "BronzeScrap", "Copper", "Tin", "Bronze", "Iron", "Silver", "BlackMetal", "Flametal", "FlametalNew",
+            }),
+            (Category.RareDrops, new[]
+            {
+                "HardAntler", "CryptKey", "Wishbone", "DragonTear", "YagluthDrop", "QueenDrop", "DragonEgg",
+            }),
+            (Category.Stone, new[] { "Stone", "Flint", "Grausten", "BlackMarble" }),
+            (Category.Wood, new[] { "Wood", "FineWood", "RoundLog", "ElderBark", "YggdrasilWood", "Blackwood" }),
+            (Category.MobScraps, new[]
+            {
+                "Resin", "Feathers", "LeatherScraps", "BoneFragments", "DeerHide", "TrollHide", "WolfPelt", "Guck", "Ooze",
+                "Entrails", "Chitin", "Bloodbag", "Carapace",
+            }),
+            (Category.Seeds, new[]
+            {
+                "CarrotSeeds", "TurnipSeeds", "OnionSeeds", "BeechSeeds", "FirCone", "PineCone", "BirchSeeds", "AncientSeed",
+                "Thistle", "Dandelion", "Acorn",
+            }));
+
+        public static Category Of(ItemRef item)
+        {
+            if (item == null) return Category.None;
+            if (item.PrefabName != null && ByPrefab.TryGetValue(item.PrefabName, out var cat)) return cat;
+            if (item.IsTrophy) return Category.Trophies;
+            if (item.IsFood) return Category.Food;
+            return Category.None;
+        }
+
+        public static bool IsValuable(Category c) => c == Category.Treasure || c == Category.Metals || c == Category.RareDrops;
+
+        static Dictionary<string, Category> Build(params (Category cat, string[] names)[] groups)
+        {
+            var map = new Dictionary<string, Category>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (cat, names) in groups)
+                foreach (var n in names)
+                    map[n] = cat;
+            return map;
+        }
+    }
+
+    /// <summary>Presets set every category switch at once.</summary>
+    public enum Preset
+    {
+        Custom,
+        Everything,
+        LeaveJunk,
+        ValuablesOnly,
+        ManualOnly,
+    }
+
+    public static class Presets
+    {
+        /// <summary>Whether a preset turns this category's auto-pick on.</summary>
+        public static bool AutoPicks(Preset preset, Category c)
+        {
+            switch (preset)
+            {
+                case Preset.Everything: return true;
+                case Preset.LeaveJunk: return c != Category.Stone && c != Category.Wood && c != Category.MobScraps;
+                case Preset.ValuablesOnly: return Categories.IsValuable(c);
+                case Preset.ManualOnly: return false;
+                default: return true;
+            }
+        }
     }
 }
