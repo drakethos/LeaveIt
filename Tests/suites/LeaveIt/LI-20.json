@@ -1,0 +1,318 @@
+{
+  "name": "LI-20 the server's locked list reaches players, and the server knows who is online",
+  "description": "M6. Hosting: our own file's Server/Locked applies. As a client: a server without Leave It locks nothing (our file is ignored); the server's rules package sets the list, and an edit on the server is sent again. Sessions: the server tracks each player's session, so an Until-logout pile is live only while its dropper is online in the same session.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "asClient": "false"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Server/Locked": "",
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Treasure": "true",
+        "Filters/Wood": "true"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "false"
+      },
+      "label": "vanilla auto-pickup off so the piles stay put"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Coins",
+        "count": 5
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Wood",
+        "count": 5
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "contains": "registered=True",
+      "label": "the sync RPCs are registered at world start"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "contains": "peers=1",
+      "label": "our own player said hello to the server (we host)"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Server/Locked": "Coins"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "leave",
+      "label": "hosting: the server's file locks Coins for us"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "auto",
+      "label": "Wood isn't locked"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.hoverText",
+      "args": {
+        "prefab": "Coins"
+      },
+      "contains": "locked by the server",
+      "label": "hover says so"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "asClient": "true"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "auto",
+      "label": "as a client of a server without Leave It: our own file's list doesn't apply"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "deliver": "true"
+      },
+      "contains": "remote=Coins",
+      "label": "the server's rules arrive"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "leave",
+      "label": "the server's list locks Coins"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "contains": "sinceMark=0",
+      "label": "mark the broadcasts so far",
+      "args": {
+        "mark": "true"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Server/Locked": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "contains": "sinceMark=1",
+      "label": "changing Server/Locked on the server broadcasts it once"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "deliver": "true"
+      },
+      "contains": "remote=Wood",
+      "label": "an edit on the server is sent again"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "auto",
+      "label": "Coins free once the server drops it"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "leave",
+      "label": "Wood locked now"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "asClient": "false"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Server/Locked": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.gate",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "auto",
+      "label": "clearing the server's list frees Wood"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "live": "true",
+        "playerId": "me",
+        "session": "me"
+      },
+      "expect": "live",
+      "label": "our own session is live"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "live": "true",
+        "playerId": "me",
+        "session": "12345"
+      },
+      "expect": "gone",
+      "label": "an old session of ours is over"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "addPeer": "777001",
+        "playerId": "424242",
+        "session": "9001",
+        "live": "true"
+      },
+      "expect": "live",
+      "label": "another player says hello: their Until-logout piles stay while they're online"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "addPeer": "777001",
+        "playerId": "424242",
+        "session": "9001",
+        "live": "true",
+        "askSession": "9002"
+      },
+      "expect": "gone",
+      "label": "a pile from their earlier session is free"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "live": "true",
+        "playerId": "515151",
+        "session": "1"
+      },
+      "expect": "gone",
+      "label": "a player who isn't online"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "contains": "peers=1",
+      "label": "the server notices that player has left"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.sync",
+      "args": {
+        "live": "true",
+        "playerId": "424242",
+        "session": "9001"
+      },
+      "expect": "gone",
+      "label": "after they log out, their piles are free"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

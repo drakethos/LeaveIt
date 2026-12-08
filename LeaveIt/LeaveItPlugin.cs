@@ -29,12 +29,11 @@ namespace LeaveIt
             Instance = this;
             Log = Logger;
             Settings = new LeaveItConfig(Config);
-            Filter = new FilterService(Settings);
+            Filter = new FilterService(Settings) { LockedSource = Server.ServerFilterSync.LockedCsv };
 
             _harmony = new Harmony(GUID);
             _harmony.PatchAll();
 
-            // UI (M3/M4) and server sync (M6) are wired here once built.
             Logger.LogInfo($"{ModName} {Version} loaded.");
         }
 
@@ -58,6 +57,14 @@ namespace LeaveIt
             catch (System.Exception e)
             {
                 LogOnce("update", $"Key handling failed: {e}");
+            }
+            try
+            {
+                Server.ServerFilterSync.Update(Time.unscaledTime);
+            }
+            catch (System.Exception e)
+            {
+                LogOnce("sync", $"Server sync failed: {e}");
             }
             try
             {
@@ -86,6 +93,7 @@ namespace LeaveIt
         {
             _harmony?.UnpatchSelf();
             Markers.ClearAll();
+            Server.ServerFilterSync.Shutdown();
         }
     }
 }

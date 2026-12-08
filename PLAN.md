@@ -49,7 +49,7 @@ A Valheim BepInEx mod that gives players a fast way to block or allow auto-picku
 3. **Hover toggle**: block key on hover, with a hover label.
 4. **Quick menu**: categories, presets, and recent drops.
 5. **Temp blocks and ground markers**: instance tracking on drop, timer and "until grab" expiry (done with M2-M4); markers over left items: Badge (default), Ring, Dim, RevealOnModifier, Off, within MarkerRange (10 m). Amber = you dropped it, grey = your rules.
-6. **Server enforcement**: server-side rules and RPC sync.
+6. **Server rules and sync** (done): the server's Locked list goes to every player on join and on every change; the server tracks who is online in which session, for Until-logout piles.
 7. **Polish**: config migration, conflict checks, docs, test pass with non-technical testers.
 
 ## Decisions (2026-12-06)
@@ -72,7 +72,7 @@ A Valheim BepInEx mod that gives players a fast way to block or allow auto-picku
 - **When I drop: Off** = vanilla (no pile block, no type hold).
 - **Stone** = heavy building stone only (Stone, Grausten, Black marble); Flint is in Other. Each group chip's hover text says what it holds.
 - **Menu:** ⋯ switches to everything you've set (lists with Remove, server-locked items, types left this run, markers, keys). "Add an item" takes a name or item id and saves to Always / Never.
-- **Server Locked** beats every player choice. Sending it from the server to players is M6.
+- **Server Locked** beats every player choice.
 
 ## Open questions
 
@@ -88,3 +88,9 @@ A Valheim BepInEx mod that gives players a fast way to block or allow auto-picku
 - Target: .NET Framework 4.6.2 (Valheim's runtime).
 - Reference paths come from the `ValheimDir` property in `LeaveIt/LeaveIt.csproj`. Set it to your Valheim install.
 - Dependencies: BepInEx, Harmony (bundled with BepInEx), and Valheim's game assemblies. No ModLib.
+
+## Decisions (2026-12-08, M6)
+
+- **Locked list:** set in the server's file. It's sent to each player who joins and again on any change, in game or by editing the file (the server watches it). On a remote server, players use only the server's list; a server without Leave It locks nothing. In single player or when hosting, your own file applies.
+- **Live sessions:** each player tells the server its session when it spawns; the server sends who is online in which session. Someone else's Until-logout pile is free once they log out or log in again. Without Leave It on the server, it falls back to "that player is nearby".
+- **No hard enforcement:** Valheim doesn't tell the server an auto-pickup from a hand pickup, so server rules work through players' Leave It. Players without the mod aren't stopped.

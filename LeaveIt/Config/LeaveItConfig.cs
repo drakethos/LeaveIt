@@ -48,7 +48,7 @@ namespace LeaveIt.Config
                 "Items never auto-picked, even when their group is on. Comma-separated item (prefab) names.");
 
             ServerLocked = file.Bind("Server", "Locked", "",
-                "Items never auto-picked by anyone. Set on the server; players can't change it (sent to players in a later version).");
+                "Items never auto-picked by anyone, comma-separated. Set it in the server's file: it's sent to every player who joins, and again when you edit it. Players can't change it. In single player or when you host, this list applies to you.");
 
             Modifier = file.Bind("Options", "Modifier", KeyCode.LeftAlt, "Held with the hover key and the menu key.");
             HoverKey = file.Bind("Options", "HoverKey", KeyCode.E,

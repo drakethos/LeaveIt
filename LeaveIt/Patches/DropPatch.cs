@@ -97,12 +97,14 @@ namespace LeaveIt.Patches
             return true;
         }
 
-        static bool IsSessionLive(long droppedBy, long session)
+        internal static bool IsSessionLive(long droppedBy, long session)
         {
             var me = Player.m_localPlayer;
             if (me != null && me.GetPlayerID() == droppedBy) return session == Session;
-            // Someone else's drop: treat it as live while that player is loaded near us.
-            // TODO (M6): ask the server which sessions are live.
+            // Someone else's drop: the server knows who is online in which session. Without Leave It on the server,
+            // treat it as live while that player is loaded near us.
+            var known = Server.ServerFilterSync.IsSessionLive(droppedBy, session);
+            if (known.HasValue) return known.Value;
             foreach (var p in Player.GetAllPlayers())
                 if (p != null && p.GetPlayerID() == droppedBy) return true;
             return false;

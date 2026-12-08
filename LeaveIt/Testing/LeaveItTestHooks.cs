@@ -506,5 +506,39 @@ namespace LeaveIt.Testing
             }
             return n.ToString(CultureInfo.InvariantCulture);
         }
+    
+
+        /// <summary>
+        /// Server sync (M6). "asClient" true/false acts as a client of a remote server; "deliver" hands the client the
+        /// rules package the server builds (what the RPC carries); "addPeer" registers uid/playerId/session as online on
+        /// the server (it's dropped within half a second, since no such peer is connected, so ask in the same call, with
+        /// "askSession" to ask about another session); "live" with playerId/session asks if that session is live ("me" = the local player, current session).
+        /// Returns "registered=… remote=… peers=N broadcasts=N" or the live answer.
+        /// </summary>
+        static int _mark;
+
+        [TestHook("leaveit.sync")]
+        static string Sync(Dictionary<string, object> args)
+        {
+            var set = S(args, "asClient");
+            if (set.Length > 0)
+            {
+                Server.ServerFilterSync.TestAsClient = set == "true";
+                Server.ServerFilterSync.TestForgetRemote();
+            }
+            if (S(args, "mark") == "true") _mark = Server.ServerFilterSync.Broadcasts;
+            if (S(args, "deliver") == "true") Server.ServerFilterSync.Receive(Server.ServerFilterSync.Pack());
+            long L(string k) => long.Parse(S(args, k), CultureInfo.InvariantCulture);
+            if (S(args, "addPeer").Length > 0) Server.ServerFilterSync.TestAddPeer(L("addPeer"), L("playerId"), L("session"));
+            if (S(args, "live").Length > 0)
+            {
+                var me = S(args, "playerId") == "me";
+                var id = me ? P.GetPlayerID() : L("playerId");
+                var session = S(args, "session") == "me" ? DropBlocks.Session
+                    : S(args, "askSession").Length > 0 ? L("askSession") : L("session");
+                return DropBlocks.IsSessionLive(id, session) ? "live" : "gone";
+            }
+            return $"registered={Server.ServerFilterSync.Registered} remote={Server.ServerFilterSync.RemoteLocked ?? "none"} peers={Server.ServerFilterSync.PeerCount} sinceMark={Server.ServerFilterSync.Broadcasts - _mark}";
+        }
     }
 }

@@ -23,6 +23,9 @@ namespace LeaveIt.Filter
         // Item types you dropped this session: "I don't want these right now". Session memory only, so a logout ends them.
         private readonly Dictionary<string, TypeHold> _held = new Dictionary<string, TypeHold>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Where the locked list comes from, given your own file's value (the server's list when connected to one). Null = your file.</summary>
+        public Func<string, string> LockedSource { get; set; }
+
         public FilterService(LeaveItConfig config)
         {
             _config = config;
@@ -182,7 +185,7 @@ namespace LeaveIt.Filter
             if (!ReferenceEquals(b, _blockedCsv)) { _blockedCsv = b; _blocked = Split(b); }
             var a = _config.AllowedPrefabs.Value;
             if (!ReferenceEquals(a, _allowedCsv)) { _allowedCsv = a; _allowed = Split(a); }
-            var l = _config.ServerLocked.Value;
+            var l = LockedSource != null ? LockedSource(_config.ServerLocked.Value) : _config.ServerLocked.Value;
             if (!ReferenceEquals(l, _lockedCsv)) { _lockedCsv = l; _locked = Split(l); }
         }
 
