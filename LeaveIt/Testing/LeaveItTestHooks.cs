@@ -415,6 +415,37 @@ namespace LeaveIt.Testing
             return fails.Count == 0 ? $"ok {n}" : string.Join("\n", fails);
         }
 
+        /// <summary>
+        /// The ground markers shown right now (after a fresh scan): "none", or "Stone:badge:grey:0.9,Wood:ring:amber:1.0".
+        /// With "prefab", only that item's.
+        /// </summary>
+        [TestHook("leaveit.markers")]
+        static string Markers(Dictionary<string, object> args)
+        {
+            var prefab = S(args, "prefab");
+            var shown = LeaveItPlugin.Instance.Markers.Shown()
+                .Where(m => prefab.Length == 0 || m.prefab.Equals(prefab, StringComparison.OrdinalIgnoreCase))
+                .Select(m => $"{m.prefab}:{m.style}:{m.tone}:{m.alpha.ToString("0.0", CultureInfo.InvariantCulture)}")
+                .Distinct().OrderBy(x => x).ToList();
+            return shown.Count == 0 ? "none" : string.Join(",", shown);
+        }
+
+        /// <summary>The nearest drop's tint from a property block: "none" when it has no color override (as spawned).</summary>
+        [TestHook("leaveit.tint")]
+        static string Tint(Dictionary<string, object> args)
+        {
+            var drop = DropsNear(S(args, "prefab")).OrderBy(d => Vector3.Distance(d.transform.position, P.transform.position)).FirstOrDefault()
+                       ?? throw new InvalidOperationException("no such drop nearby");
+            var r = drop.GetComponentsInChildren<Renderer>().FirstOrDefault(x => x is MeshRenderer || x is SkinnedMeshRenderer);
+            if (r == null || !r.HasPropertyBlock()) return "none";
+            var block = new MaterialPropertyBlock();
+            r.GetPropertyBlock(block);
+            var id = Shader.PropertyToID("_Color");
+            if (!block.HasColor(id)) return "none";
+            var c = block.GetColor(id);
+            return c.r < 0.6f ? "dim" : "normal";
+        }
+
         /// <summary>Simulates the item unloading and loading again: vanilla's m_autoPickup resets to true.</summary>
         [TestHook("leaveit.forgetVanillaFlag")]
         static string ForgetVanillaFlag(Dictionary<string, object> args)

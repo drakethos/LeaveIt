@@ -1,0 +1,248 @@
+{
+  "name": "LI-17 badges over left items: grey for your rules, amber for your drops",
+  "description": "Badge mode (the default). Stone with its group off gets a grey badge, a Wood pile you dropped gets an amber one, Coins that will be picked up get none. Turning Stones back on removes its badge, a short MarkerRange drops far piles, Off removes them all. Vanilla auto-pickup is off so the items stay to be looked at.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearRecent"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true",
+        "Visuals/GroundMarker": "Badge",
+        "Visuals/MarkerRange": "10"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Stone",
+        "count": 3
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Coins",
+        "count": 2
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "Stone:badge:grey",
+      "label": "grey badge on Stone (group off)"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "none",
+      "label": "no badge on items that will be picked up"
+    },
+    {
+      "do": "give",
+      "prefab": "Wood",
+      "count": 5
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.dropOwn",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "dropped"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "Wood:badge:amber",
+      "label": "amber badge on the pile you dropped"
+    },
+    {
+      "do": "lookat",
+      "target": "Stone",
+      "distance": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "screenshot",
+      "name": "LI-17-badges"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "true"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "Stones back on: badge gone"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.bringNear",
+      "args": {
+        "prefab": "Coins"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/MarkerRange": "3"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": "none",
+      "label": "a pile beyond MarkerRange isn't marked"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/MarkerRange": "10"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Wood"
+      },
+      "contains": "Wood:badge:amber"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/GroundMarker": "Off"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "expect": "none",
+      "label": "Off shows nothing"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true",
+        "Visuals/GroundMarker": "Badge",
+        "Visuals/MarkerRange": "10"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

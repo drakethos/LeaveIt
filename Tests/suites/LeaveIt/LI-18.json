@@ -1,0 +1,268 @@
+{
+  "name": "LI-18 the other marker styles: ring, dim (and undim), reveal on modifier",
+  "description": "Stone with its group off, looked at from 3 m. Ring draws a circle under it; Dim darkens it and switching away puts its color back exactly; RevealOnModifier shows the badge only while Alt is held.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "leaveit.clearHolds"
+    },
+    {
+      "do": "releasekeys"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "clearinventory"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearRecent"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true",
+        "Visuals/GroundMarker": "Badge",
+        "Visuals/MarkerRange": "10"
+      }
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.spawnLoose",
+      "args": {
+        "prefab": "Stone",
+        "count": 3
+      }
+    },
+    {
+      "do": "lookat",
+      "target": "Stone",
+      "distance": 3
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tint",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "as spawned: no tint"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/GroundMarker": "Ring"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "Stone:ring:grey:1.0",
+      "label": "ring under Stone"
+    },
+    {
+      "do": "screenshot",
+      "name": "LI-18-ring"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/GroundMarker": "Dim"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "Stone:dim:grey:1.0",
+      "label": "Stone dimmed"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tint",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "dim"
+    },
+    {
+      "do": "screenshot",
+      "name": "LI-18-dim"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/GroundMarker": "RevealOnModifier"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tint",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "leaving Dim puts the item's look back"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "hidden until the modifier is held"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "contains": "Stone:badge:grey",
+      "label": "shown while Alt is held"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt",
+      "on": false
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.markers",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "hidden again"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Visuals/GroundMarker": "Dim"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tint",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "dim"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Categories/Stone": "true"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tint",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "none",
+      "label": "no longer left: undimmed"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.vanillaAuto",
+      "args": {
+        "set": "true"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.clearGround"
+    },
+    {
+      "do": "setconfig",
+      "values": {
+        "Drops/StayDown": "UntilGrabbed",
+        "Filter/Preset": "Everything",
+        "Filter/BlockedPrefabs": "",
+        "Filter/AllowedPrefabs": "",
+        "Filter/AutoPickOther": "true",
+        "Categories/Stone": "true",
+        "Categories/Wood": "true",
+        "Categories/Treasure": "true",
+        "Visuals/GroundMarker": "Badge",
+        "Visuals/MarkerRange": "10"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "Leave It"
+    },
+    {
+      "check": "noErrors",
+      "source": "Unity Log"
+    }
+  ]
+}

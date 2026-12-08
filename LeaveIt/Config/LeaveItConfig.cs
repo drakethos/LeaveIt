@@ -29,6 +29,7 @@ namespace LeaveIt.Config
 
         // Visuals
         public ConfigEntry<GroundMarker> Marker { get; }
+        public ConfigEntry<float> MarkerRange { get; }
 
         // Server enforcement
         public ConfigEntry<bool> ServerEnforcementEnabled { get; }
@@ -65,7 +66,9 @@ namespace LeaveIt.Config
                 _categories[cat] = file.Bind("Categories", cat.ToString(), true, $"Auto-pick {cat}.");
 
             Marker = file.Bind("Visuals", "GroundMarker", GroundMarker.Badge,
-                "How a left item shows on the ground: Badge, Ring, Dim, RevealOnModifier, or Off.");
+                "How items auto-pickup will leave show on the ground: Badge (icon over the item), Ring (circle under it), Dim (item drawn darker), RevealOnModifier (badges while the modifier is held), or Off. Amber = you dropped it, grey = your rules.");
+            MarkerRange = file.Bind("Visuals", "MarkerRange", 10f,
+                new ConfigDescription("Meters around you that left items are marked. Badges fade out toward the edge.", new AcceptableValueRange<float>(3f, 30f)));
 
             ServerEnforcementEnabled = file.Bind("Server", "EnforceServerRules", false,
                 "When true and the server runs Leave It, the server's blocked list is locked for every player. Not built yet.");

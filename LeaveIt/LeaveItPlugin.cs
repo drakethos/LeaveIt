@@ -46,6 +46,7 @@ namespace LeaveIt
 
         internal HoverKey Hover { get; } = new HoverKey();
         internal LeaveItMenu Menu { get; } = new LeaveItMenu();
+        internal GroundMarkers Markers { get; } = new GroundMarkers();
 
         private void Update()
         {
@@ -57,6 +58,14 @@ namespace LeaveIt
             catch (System.Exception e)
             {
                 LogOnce("update", $"Key handling failed: {e}");
+            }
+            try
+            {
+                Markers.Update();
+            }
+            catch (System.Exception e)
+            {
+                LogOnce("markers", $"Ground markers failed: {e}");
             }
         }
 
@@ -76,6 +85,7 @@ namespace LeaveIt
         private void OnDestroy()
         {
             _harmony?.UnpatchSelf();
+            Markers.ClearAll();
         }
     }
 }

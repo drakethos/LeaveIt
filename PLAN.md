@@ -48,7 +48,7 @@ A Valheim BepInEx mod that gives players a fast way to block or allow auto-picku
 2. **Client filter**: prefab-level block and allow lists working with the existing auto-pickup patch.
 3. **Hover toggle**: block key on hover, with a hover label.
 4. **Quick menu**: categories, presets, and recent drops.
-5. **Temp blocks**: instance tracking on drop, timer and "until grab" expiry.
+5. **Temp blocks and ground markers**: instance tracking on drop, timer and "until grab" expiry (done with M2-M4); markers over left items: Badge (default), Ring, Dim, RevealOnModifier, Off, within MarkerRange (10 m). Amber = you dropped it, grey = your rules.
 6. **Server enforcement**: server-side rules and RPC sync.
 7. **Polish**: config migration, conflict checks, docs, test pass with non-technical testers.
 

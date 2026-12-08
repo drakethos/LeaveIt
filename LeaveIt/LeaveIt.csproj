@@ -41,6 +41,7 @@
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(CorlibPath)\UnityEngine.InputLegacyModule.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(CorlibPath)\UnityEngine.IMGUIModule.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(CorlibPath)\UnityEngine.TextRenderingModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(CorlibPath)\UnityEngine.UIModule.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="UnityEngine.UI"><HintPath>$(CorlibPath)\UnityEngine.UI.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="UnityEngine.UIElementsModule"><HintPath>$(CorlibPath)\UnityEngine.UIElementsModule.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="Unity.TextMeshPro"><HintPath>$(CorlibPath)\Unity.TextMeshPro.dll</HintPath><Private>False</Private></Reference>
@@ -60,6 +61,7 @@
     <Compile Include="Patches\HoverPatches.cs" />
     <Compile Include="UI\LeaveItMenu.cs" />
     <Compile Include="UI\RecentLog.cs" />
+    <Compile Include="UI\GroundMarkers.cs" />
     <Compile Include="Patches\MenuKeyPatches.cs" />
     <Compile Include="Testing\LeaveItTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>

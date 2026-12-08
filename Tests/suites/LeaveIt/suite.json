@@ -61,6 +61,18 @@
       "section": "Filter",
       "key": "Preset",
       "value": "Everything"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Visuals",
+      "key": "GroundMarker",
+      "value": "Badge"
+    },
+    {
+      "guid": "com.drakemods.leaveit",
+      "section": "Visuals",
+      "key": "MarkerRange",
+      "value": "10"
     }
   ],
   "setup": {
