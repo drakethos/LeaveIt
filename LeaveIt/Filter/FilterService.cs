@@ -8,16 +8,17 @@ namespace LeaveIt.Filter
     /// <summary>
     /// Decides whether auto-pickup may take an item. Pure logic, no game types, so it can be tested outside
     /// Valheim. Rules are read live on every check, so a change applies to items already on the ground.
-    /// Order: drop block, then your per-item never/always lists, then "left this run" (a type you dropped), then categories.
+    /// Order: drop block, then the server's locked list, then your per-item never/always lists, then "left this run" (a type you dropped), then categories.
     /// </summary>
     public class FilterService
     {
         private readonly LeaveItConfig _config;
 
         // Parsed CSV lists, refreshed when the config string changes
-        private string _blockedCsv, _allowedCsv;
+        private string _blockedCsv, _allowedCsv, _lockedCsv;
         private HashSet<string> _blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private HashSet<string> _allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private HashSet<string> _locked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         // Item types you dropped this session: "I don't want these right now". Session memory only, so a logout ends them.
         private readonly Dictionary<string, TypeHold> _held = new Dictionary<string, TypeHold>(StringComparer.OrdinalIgnoreCase);
@@ -42,6 +43,7 @@ namespace LeaveIt.Filter
             // still stays down through its drop block above).
             var prefab = item.PrefabName ?? string.Empty;
             RefreshLists();
+            if (_locked.Contains(prefab)) return Why.ServerLocked;
             if (_blocked.Contains(prefab)) return Why.PrefabBlocked;
             if (_allowed.Contains(prefab)) return Why.Auto;
 
@@ -56,13 +58,15 @@ namespace LeaveIt.Filter
         public bool IsDropBlocked(DropBlock block, long localPlayerId, double now)
         {
             if (block.DroppedBy == 0) return false;
-            if (block.DroppedBy != localPlayerId && !_config.DropBlocksApplyToOthers.Value) return false;
+            if (block.DroppedBy != localPlayerId && !_config.DropBlocksApplyToOthers) return false;
             switch (block.Mode)
             {
                 case TempBlockMode.Timed:
                     return now < block.Until;
                 case TempBlockMode.UntilLogout:
                     return block.DropperOnline;
+                case TempBlockMode.Off:
+                    return false;
                 case TempBlockMode.UntilGrabbed:
                 default:
                     // Cleared by the grab itself: picking the item up removes it from the world.
@@ -73,7 +77,7 @@ namespace LeaveIt.Filter
         /// <summary>You dropped this type: leave every one of them until the hold ends (mode decides how).</summary>
         public void HoldType(string prefab, TempBlockMode mode, double until)
         {
-            if (string.IsNullOrEmpty(prefab)) return;
+            if (string.IsNullOrEmpty(prefab) || mode == TempBlockMode.Off) return;
             _held[prefab] = new TypeHold { Mode = mode, Until = until };
         }
 
@@ -114,9 +118,21 @@ namespace LeaveIt.Filter
             return ItemOverride.Group;
         }
 
+        /// <summary>True when the server locked this item: players can't change it.</summary>
+        public bool IsLocked(string prefab)
+        {
+            RefreshLists();
+            return _locked.Contains(prefab ?? string.Empty);
+        }
+
+        public IEnumerable<string> AlwaysList { get { RefreshLists(); return _allowed.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList(); } }
+        public IEnumerable<string> NeverList { get { RefreshLists(); return _blocked.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList(); } }
+        public IEnumerable<string> LockedList { get { RefreshLists(); return _locked.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList(); } }
+        public IEnumerable<KeyValuePair<string, TypeHold>> Holds => _held.ToList();
+
         public void SetOverride(string prefab, ItemOverride value)
         {
-            if (string.IsNullOrEmpty(prefab)) return;
+            if (string.IsNullOrEmpty(prefab) || IsLocked(prefab)) return;
             RefreshLists();
             var blocked = new HashSet<string>(_blocked, StringComparer.OrdinalIgnoreCase);
             var allowed = new HashSet<string>(_allowed, StringComparer.OrdinalIgnoreCase);
@@ -166,6 +182,8 @@ namespace LeaveIt.Filter
             if (!ReferenceEquals(b, _blockedCsv)) { _blockedCsv = b; _blocked = Split(b); }
             var a = _config.AllowedPrefabs.Value;
             if (!ReferenceEquals(a, _allowedCsv)) { _allowedCsv = a; _allowed = Split(a); }
+            var l = _config.ServerLocked.Value;
+            if (!ReferenceEquals(l, _lockedCsv)) { _lockedCsv = l; _locked = Split(l); }
         }
 
         private static HashSet<string> Split(string csv)
@@ -184,6 +202,7 @@ namespace LeaveIt.Filter
     {
         Auto,
         DropBlock,
+        ServerLocked,
         LeftThisRun,
         PrefabBlocked,
         CategoryOff,

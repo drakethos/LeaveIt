@@ -1,6 +1,6 @@
 {
   "name": "LI-11 an item can be turned on while its group is off (and back)",
-  "description": "The bug: with the Stones & rocks group off you must still be able to auto-pick Stone. Hover names the group; holding Alt+E sets Stone to always (AllowedPrefabs) and it gets picked up; holding again returns it to the group. Adding Stone to AllowedPrefabs by config does the same. Coins show their Treasure group the same way. Vanilla auto-pickup is switched off for the hover checks so nothing is vacuumed up mid-test.",
+  "description": "The bug: with the Stone group off you must still be able to auto-pick Stone. Hover names the group; holding Alt+E sets Stone to always (AllowedPrefabs) and it gets picked up; holding again returns it to the group. Adding Stone to AllowedPrefabs by config does the same. Coins show their Treasure group the same way. Vanilla auto-pickup is switched off for the hover checks so nothing is vacuumed up mid-test.",
   "steps": [
     {
       "do": "hook",
@@ -19,10 +19,10 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "false",
-        "Categories/Treasure": "true",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": ""
+        "Filters/Stone": "false",
+        "Filters/Treasure": "true",
+        "Lists/Never": "",
+        "Lists/Always": ""
       }
     },
     {
@@ -61,7 +61,7 @@
       "args": {
         "prefab": "Stone"
       },
-      "contains": "Stones & rocks group is off",
+      "contains": "Stone group is off",
       "label": "hover names the group"
     },
     {
@@ -88,7 +88,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AllowedPrefabs"
+        "key": "Lists/Always"
       },
       "expect": "Stone",
       "label": "hold set Stone to always"
@@ -108,7 +108,7 @@
       "args": {
         "prefab": "Stone"
       },
-      "contains": "Always auto-picked \u00b7 your choice"
+      "contains": "Always auto-picked · your choice"
     },
     {
       "do": "hook",
@@ -116,7 +116,7 @@
       "args": {
         "prefab": "Stone"
       },
-      "contains": "hold: follow Stones & rocks (off)"
+      "contains": "hold: follow Stone (off)"
     },
     {
       "do": "holdkey",
@@ -133,7 +133,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AllowedPrefabs"
+        "key": "Lists/Always"
       },
       "expect": "",
       "label": "holding again returned Stone to its group"
@@ -149,7 +149,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/AllowedPrefabs": "Stone"
+        "Lists/Always": "Stone"
       }
     },
     {
@@ -203,8 +203,8 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/AllowedPrefabs": "",
-        "Categories/Treasure": "false"
+        "Lists/Always": "",
+        "Filters/Treasure": "false"
       }
     },
     {
@@ -232,9 +232,9 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "true",
-        "Categories/Treasure": "true",
-        "Filter/AllowedPrefabs": ""
+        "Filters/Stone": "true",
+        "Filters/Treasure": "true",
+        "Lists/Always": ""
       }
     },
     {

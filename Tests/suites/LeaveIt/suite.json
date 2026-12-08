@@ -1,6 +1,6 @@
 {
   "name": "LeaveIt",
-  "description": "Leave It M2: your own drops stay on the ground (block saved on the item's ZDO, even after vanilla's flag resets), loose loot is still auto-picked, category switches and the blocked-prefab list stop auto-pickup and apply to items already on the ground, and LeaveMyDrops off is vanilla.",
+  "description": "Leave It: drops, groups, your lists, the hover key, the quick menu, ground markers.",
   "requireMods": [
     {
       "guid": "com.drakemods.leaveit",
@@ -10,69 +10,45 @@
   "configOverrides": [
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Drops",
-      "key": "LeaveMyDrops",
-      "value": "true"
-    },
-    {
-      "guid": "com.drakemods.leaveit",
-      "section": "Drops",
-      "key": "StayDown",
+      "section": "Options",
+      "key": "WhenIDrop",
       "value": "UntilGrabbed"
     },
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Filter",
-      "key": "BlockedPrefabs",
+      "section": "Lists",
+      "key": "Never",
       "value": ""
     },
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Categories",
+      "section": "Filters",
       "key": "Stone",
       "value": "true"
     },
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Categories",
+      "section": "Filters",
       "key": "Wood",
       "value": "true"
     },
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Keys",
-      "key": "HoldSeconds",
-      "value": "0.6"
-    },
-    {
-      "guid": "com.drakemods.leaveit",
-      "section": "Filter",
-      "key": "AllowedPrefabs",
+      "section": "Lists",
+      "key": "Always",
       "value": ""
     },
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Filter",
-      "key": "AutoPickOther",
+      "section": "Filters",
+      "key": "Other",
       "value": "true"
     },
     {
       "guid": "com.drakemods.leaveit",
-      "section": "Filter",
-      "key": "Preset",
-      "value": "Everything"
-    },
-    {
-      "guid": "com.drakemods.leaveit",
-      "section": "Visuals",
+      "section": "Options",
       "key": "GroundMarker",
       "value": "Badge"
-    },
-    {
-      "guid": "com.drakemods.leaveit",
-      "section": "Visuals",
-      "key": "MarkerRange",
-      "value": "10"
     }
   ],
   "setup": {

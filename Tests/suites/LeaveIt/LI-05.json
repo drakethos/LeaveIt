@@ -1,5 +1,5 @@
 {
-  "name": "LI-05 LeaveMyDrops off behaves like vanilla",
+  "name": "LI-05 When I drop = Off behaves like vanilla",
   "description": "No block is written; only vanilla's flag holds the drop, and once that flag resets the stone is picked up again (the vanilla bug).",
   "steps": [
     {
@@ -16,7 +16,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/LeaveMyDrops": "false"
+        "Options/WhenIDrop": "Off"
       }
     },
     {
@@ -31,6 +31,15 @@
         "prefab": "Stone"
       },
       "expect": "dropped"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.typeHeld",
+      "args": {
+        "prefab": "Stone"
+      },
+      "expect": "false",
+      "label": "Off: dropping doesn't leave the type"
     },
     {
       "do": "wait",
@@ -86,7 +95,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/LeaveMyDrops": "true"
+        "Options/WhenIDrop": "UntilGrabbed"
       }
     }
   ],

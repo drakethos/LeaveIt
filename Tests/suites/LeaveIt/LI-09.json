@@ -27,8 +27,8 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/BlockedPrefabs": "",
-        "Categories/Stone": "false"
+        "Lists/Never": "",
+        "Filters/Stone": "false"
       }
     },
     {
@@ -88,7 +88,7 @@
     {
       "do": "hook",
       "name": "leaveit.menuText",
-      "contains": "left \u00b7",
+      "contains": "left ·",
       "label": "and shown as left this run"
     },
     {
@@ -131,7 +131,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AllowedPrefabs"
+        "key": "Lists/Always"
       },
       "expect": "Stone",
       "label": "Always turned Stone on over its group"
@@ -150,7 +150,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AllowedPrefabs"
+        "key": "Lists/Always"
       },
       "expect": "",
       "label": "Reset returned Stone to its group"
@@ -163,7 +163,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/BlockedPrefabs"
+        "key": "Lists/Never"
       },
       "expect": "Coins",
       "label": "Never auto on Coins (group on)"
@@ -176,7 +176,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/BlockedPrefabs"
+        "key": "Lists/Never"
       },
       "expect": "",
       "label": "Reset undid it"
@@ -192,9 +192,9 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Categories/Stone": "true"
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Stone": "true"
       }
     }
   ],

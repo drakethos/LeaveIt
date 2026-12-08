@@ -1,6 +1,6 @@
 {
   "name": "LI-03 a category switch leaves items, and turning it back on applies to items already down",
-  "description": "Stones & rocks off: loose Stone stays down and Coins are still taken. Switching Stone back on picks up the Stone already lying there.",
+  "description": "Stone off: loose Stone stays down and Coins are still taken. Switching Stone back on picks up the Stone already lying there.",
   "steps": [
     {
       "do": "hook",
@@ -16,7 +16,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "false"
+        "Filters/Stone": "false"
       }
     },
     {
@@ -60,7 +60,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "true"
+        "Filters/Stone": "true"
       }
     },
     {

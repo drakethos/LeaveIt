@@ -19,10 +19,16 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Wood": "true",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Keys/HoldSeconds": "1.5"
+        "Filters/Wood": "true",
+        "Lists/Never": "",
+        "Lists/Always": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tuning",
+      "args": {
+        "holdSeconds": "1.5"
       }
     },
     {
@@ -92,7 +98,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/BlockedPrefabs"
+        "key": "Lists/Never"
       },
       "expect": "Wood",
       "label": "hold set Wood to never"
@@ -120,7 +126,7 @@
       "args": {
         "prefab": "Wood"
       },
-      "contains": "Never auto-picked \u00b7 your choice",
+      "contains": "Never auto-picked · your choice",
       "label": "hover says it's your choice"
     },
     {
@@ -147,7 +153,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/BlockedPrefabs"
+        "key": "Lists/Never"
       },
       "expect": "",
       "label": "holding again returned Wood to its group"
@@ -163,8 +169,14 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/BlockedPrefabs": "",
-        "Keys/HoldSeconds": "0.6"
+        "Lists/Never": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tuning",
+      "args": {
+        "holdSeconds": "0.6"
       }
     },
     {

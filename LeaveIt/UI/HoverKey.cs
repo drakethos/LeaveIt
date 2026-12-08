@@ -47,7 +47,7 @@ namespace LeaveIt.UI
 
             if (modifier && Input.GetKey(cfg.HoverKey.Value))
             {
-                if (!_fired && Time.unscaledTime - _start >= cfg.HoldSeconds.Value)
+                if (!_fired && Time.unscaledTime - _start >= cfg.HoldSeconds)
                 {
                     _fired = true;
                     LeaveActions.Notify(LeaveActions.TogglePrefab(_target));
@@ -64,7 +64,7 @@ namespace LeaveIt.UI
         {
             var cfg = LeaveItPlugin.Instance?.Settings;
             if (!_active || _fired || drop == null || drop != _target || cfg == null) return -1f;
-            return Mathf.Clamp01((Time.unscaledTime - _start) / Mathf.Max(0.05f, cfg.HoldSeconds.Value));
+            return Mathf.Clamp01((Time.unscaledTime - _start) / Mathf.Max(0.05f, cfg.HoldSeconds));
         }
 
         void Cancel()
@@ -109,6 +109,7 @@ namespace LeaveIt.UI
             }
 
             var mode = plugin.Settings.DefaultTempBlockMode.Value;
+            if (mode == TempBlockMode.Off) mode = TempBlockMode.UntilGrabbed; // a tap always leaves this pile
             var until = mode == TempBlockMode.Timed ? DropBlocks.Now() + plugin.Settings.TempBlockMinutes.Value * 60.0 : 0.0;
             if (!DropBlocks.Write(drop, me.GetPlayerID(), mode, until)) return $"Couldn't mark {name}";
             drop.m_autoPickup = true; // our block decides from now on
@@ -125,6 +126,7 @@ namespace LeaveIt.UI
             var item = new ItemRef();
             AutoPickupGate.Describe(drop, item, new DropBlock());
             var name = Labels.TypeName(drop);
+            if (filter.IsLocked(item.PrefabName)) return $"{name} is locked by the server";
             var next = filter.NextOverride(item);
             filter.SetOverride(item.PrefabName, next);
             return OverrideMessage(filter, item, name, next);
@@ -174,7 +176,7 @@ namespace LeaveIt.UI
 
         public static string KeyText(KeyCode modifier, KeyCode key) => $"{KeyName(modifier)}+{KeyName(key)}";
 
-        static string KeyName(KeyCode k)
+        public static string KeyName(KeyCode k)
         {
             switch (k)
             {
@@ -193,7 +195,6 @@ namespace LeaveIt.UI
             switch (c)
             {
                 case Category.RareDrops: return "Rare drops";
-                case Category.Stone: return "Stones & rocks";
                 case Category.MobScraps: return "Mob scraps";
                 case Category.Food: return "Food & meat";
                 case Category.Seeds: return "Seeds & plants";
@@ -249,6 +250,9 @@ namespace LeaveIt.UI
                 case Why.LeftThisRun:
                     sb.Append($"\n<color=#f0a184>You dropped {name} · left {HoldText(LeaveItPlugin.Instance.Filter.HoldOf(item.PrefabName))}</color>");
                     break;
+                case Why.ServerLocked:
+                    sb.Append("\n<color=#f0a184>Never auto-picked · locked by the server</color>");
+                    break;
                 case Why.PrefabBlocked:
                     sb.Append($"\n<color=#f0a184>Never auto-picked · your choice</color>");
                     break;
@@ -274,7 +278,8 @@ namespace LeaveIt.UI
 
             var keys = KeyText(cfg.Modifier.Value, cfg.HoverKey.Value);
             var tap = why == Why.DropBlock ? "let it be picked" : "leave this";
-            sb.Append($"\n[<color=yellow><b>{keys}</b></color>] Leave it  <size=80%>tap: {tap} · hold: {next}</size>");
+            var hold = why == Why.ServerLocked ? "" : $" · hold: {next}";
+            sb.Append($"\n[<color=yellow><b>{keys}</b></color>] Leave it  <size=80%>tap: {tap}{hold}</size>");
             return sb.ToString();
         }
     }

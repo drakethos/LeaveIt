@@ -19,10 +19,9 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/Preset": "Everything",
-        "Categories/Stone": "true",
-        "Categories/Treasure": "true",
-        "Drops/StayDown": "UntilGrabbed"
+        "Filters/Stone": "true",
+        "Filters/Treasure": "true",
+        "Options/WhenIDrop": "UntilGrabbed"
       }
     },
     {
@@ -75,10 +74,7 @@
     },
     {
       "do": "hook",
-      "name": "leaveit.cfg",
-      "args": {
-        "key": "Filter/Preset"
-      },
+      "name": "leaveit.preset",
       "expect": "ValuablesOnly",
       "label": "preset saved"
     },
@@ -86,7 +82,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Categories/Stone"
+        "key": "Filters/Stone"
       },
       "expect": "False",
       "label": "Valuables only turns Stone off"
@@ -95,7 +91,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Categories/Treasure"
+        "key": "Filters/Treasure"
       },
       "expect": "True",
       "label": "and keeps Treasure on"
@@ -108,30 +104,27 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Categories/Stone"
+        "key": "Filters/Stone"
       },
       "expect": "True",
       "label": "Everything turns Stone back on"
     },
     {
       "do": "click",
-      "button": "Stones & rocks"
+      "button": "Stone"
     },
     {
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Categories/Stone"
+        "key": "Filters/Stone"
       },
       "expect": "False",
       "label": "the Stones switch turns it off"
     },
     {
       "do": "hook",
-      "name": "leaveit.cfg",
-      "args": {
-        "key": "Filter/Preset"
-      },
+      "name": "leaveit.preset",
       "expect": "Custom",
       "label": "a switch makes the preset Custom"
     },
@@ -143,20 +136,20 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Drops/StayDown"
+        "key": "Options/WhenIDrop"
       },
       "expect": "UntilLogout",
       "label": "stay-down mode set"
     },
     {
       "do": "click",
-      "button": "Until I grab one"
+      "button": "Until grabbed"
     },
     {
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Drops/StayDown"
+        "key": "Options/WhenIDrop"
       },
       "expect": "UntilGrabbed"
     },
@@ -222,8 +215,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/Preset": "Everything",
-        "Categories/Stone": "true"
+        "Filters/Stone": "true"
       }
     },
     {

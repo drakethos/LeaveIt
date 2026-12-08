@@ -22,9 +22,8 @@ namespace LeaveIt.Patches
                 if (plugin == null || player == null || __instance == null) return;
 
                 UI.RecentLog.Dropped(__instance);
-                if (!plugin.Settings.BlockOwnDrops.Value) return;
-
                 var mode = plugin.Settings.DefaultTempBlockMode.Value;
+                if (mode == TempBlockMode.Off) return; // vanilla: its own drop flag, nothing more
                 var until = mode == TempBlockMode.Timed ? DropBlocks.Now() + plugin.Settings.TempBlockMinutes.Value * 60.0 : 0.0;
                 // Dropping a type means "not this run": every one of that type is left, not just this pile.
                 // An item you set to "always" keeps being picked up; only this pile stays down.

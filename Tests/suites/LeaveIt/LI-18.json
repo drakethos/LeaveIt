@@ -27,22 +27,27 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/StayDown": "UntilGrabbed",
-        "Filter/Preset": "Everything",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Filter/AutoPickOther": "true",
-        "Categories/Stone": "true",
-        "Categories/Wood": "true",
-        "Categories/Treasure": "true",
-        "Visuals/GroundMarker": "Badge",
-        "Visuals/MarkerRange": "10"
+        "Options/WhenIDrop": "UntilGrabbed",
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Other": "true",
+        "Filters/Stone": "true",
+        "Filters/Wood": "true",
+        "Filters/Treasure": "true",
+        "Options/GroundMarker": "Badge"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tuning",
+      "args": {
+        "markerRange": "10"
       }
     },
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "false"
+        "Filters/Stone": "false"
       }
     },
     {
@@ -77,7 +82,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Visuals/GroundMarker": "Ring"
+        "Options/GroundMarker": "Ring"
       }
     },
     {
@@ -100,7 +105,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Visuals/GroundMarker": "Dim"
+        "Options/GroundMarker": "Dim"
       }
     },
     {
@@ -131,7 +136,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Visuals/GroundMarker": "RevealOnModifier"
+        "Options/GroundMarker": "RevealOnModifier"
       }
     },
     {
@@ -194,7 +199,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Visuals/GroundMarker": "Dim"
+        "Options/GroundMarker": "Dim"
       }
     },
     {
@@ -212,7 +217,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "true"
+        "Filters/Stone": "true"
       }
     },
     {
@@ -242,16 +247,21 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/StayDown": "UntilGrabbed",
-        "Filter/Preset": "Everything",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Filter/AutoPickOther": "true",
-        "Categories/Stone": "true",
-        "Categories/Wood": "true",
-        "Categories/Treasure": "true",
-        "Visuals/GroundMarker": "Badge",
-        "Visuals/MarkerRange": "10"
+        "Options/WhenIDrop": "UntilGrabbed",
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Other": "true",
+        "Filters/Stone": "true",
+        "Filters/Wood": "true",
+        "Filters/Treasure": "true",
+        "Options/GroundMarker": "Badge"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.tuning",
+      "args": {
+        "markerRange": "10"
       }
     }
   ],

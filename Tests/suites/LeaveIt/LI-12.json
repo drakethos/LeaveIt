@@ -27,14 +27,13 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/StayDown": "UntilGrabbed",
-        "Filter/Preset": "Everything",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Filter/AutoPickOther": "true",
-        "Categories/Stone": "true",
-        "Categories/Wood": "true",
-        "Categories/Treasure": "true"
+        "Options/WhenIDrop": "UntilGrabbed",
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Other": "true",
+        "Filters/Stone": "true",
+        "Filters/Wood": "true",
+        "Filters/Treasure": "true"
       }
     },
     {
@@ -53,7 +52,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AllowedPrefabs"
+        "key": "Lists/Always"
       },
       "expect": "",
       "label": "the table put the config back"

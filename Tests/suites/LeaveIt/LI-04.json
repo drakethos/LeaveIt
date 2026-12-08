@@ -16,7 +16,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/BlockedPrefabs": "Wood"
+        "Lists/Never": "Wood"
       }
     },
     {
@@ -43,7 +43,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/BlockedPrefabs": ""
+        "Lists/Never": ""
       }
     },
     {

@@ -107,7 +107,7 @@ namespace LeaveIt.UI
             if (_itemMask < 0) _itemMask = LayerMask.GetMask("item");
             foreach (var m in _marks.Values) m.Seen = false;
 
-            var range = Cfg.MarkerRange.Value;
+            var range = Cfg.MarkerRange;
             var n = Physics.OverlapSphereNonAlloc(player.transform.position, range, _hits, _itemMask);
             var id = player.GetPlayerID();
             var now = DropBlocks.Now();
@@ -189,7 +189,7 @@ namespace LeaveIt.UI
         void Place(Player player, GroundMarker mode, bool hidden)
         {
             var cam = Utils.GetMainCamera();
-            var range = Cfg.MarkerRange.Value;
+            var range = Cfg.MarkerRange;
             foreach (var m in _marks.Values)
             {
                 if (m.Drop == null) continue;

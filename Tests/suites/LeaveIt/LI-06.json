@@ -19,8 +19,8 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "false",
-        "Filter/BlockedPrefabs": ""
+        "Filters/Stone": "false",
+        "Lists/Never": ""
       }
     },
     {
@@ -106,13 +106,13 @@
       "args": {
         "prefab": "Stone"
       },
-      "contains": "Left \u00b7 until grabbed",
+      "contains": "Left · until grabbed",
       "label": "hover text shows the block"
     },
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "true"
+        "Filters/Stone": "true"
       }
     },
     {
@@ -131,7 +131,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "false"
+        "Filters/Stone": "false"
       }
     },
     {
@@ -173,7 +173,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Categories/Stone": "true"
+        "Filters/Stone": "true"
       }
     },
     {

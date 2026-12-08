@@ -66,6 +66,14 @@ A Valheim BepInEx mod that gives players a fast way to block or allow auto-picku
 - **Server rules merge with player rules:** server blocks show a lock and can't be undone, and players block anything else themselves. Server rules only stop *auto*-pickup; picking up by hand is always allowed.
 - **Mockup:** https://claude.ai/artifact/FamY9rii2AqxK6WJ6wD14V
 
+## Decisions (2026-12-08)
+
+- **Config is small:** Filters (one switch per group + Other), Lists (Always, Never), Server (Locked), Options (keys, WhenIDrop, Minutes, GroundMarker). Hold time, marker range and "others respect my drops" are fixed defaults. Old test-build configs are migrated once and their stale entries removed.
+- **When I drop: Off** = vanilla (no pile block, no type hold).
+- **Stone** = heavy building stone only (Stone, Grausten, Black marble); Flint is in Other. Each group chip's hover text says what it holds.
+- **Menu:** ⋯ switches to everything you've set (lists with Remove, server-locked items, types left this run, markers, keys). "Add an item" takes a name or item id and saves to Always / Never.
+- **Server Locked** beats every player choice. Sending it from the server to players is M6.
+
 ## Open questions
 
 - Exact Valheim methods to patch for auto-pickup and drop. To be confirmed against the game assembly before milestone 2. Stubs mark them as TODO.

@@ -45,7 +45,7 @@ namespace LeaveIt.Filter
             {
                 "HardAntler", "CryptKey", "Wishbone", "DragonTear", "YagluthDrop", "QueenDrop", "DragonEgg",
             }),
-            (Category.Stone, new[] { "Stone", "Flint", "Grausten", "BlackMarble" }),
+            (Category.Stone, new[] { "Stone", "Grausten", "BlackMarble" }),
             (Category.Wood, new[] { "Wood", "FineWood", "RoundLog", "ElderBark", "YggdrasilWood", "Blackwood" }),
             (Category.MobScraps, new[]
             {
@@ -65,6 +65,31 @@ namespace LeaveIt.Filter
             if (item.IsTrophy) return Category.Trophies;
             if (item.IsFood) return Category.Food;
             return Category.None;
+        }
+
+        /// <summary>What a group holds, in a few words (config comments and the menu's hover text).</summary>
+        public static string Describe(Category c)
+        {
+            switch (c)
+            {
+                case Category.Treasure: return "treasure you sell: coins, amber, pearls, rubies, necklaces.";
+                case Category.Metals: return "every ore, scrap and metal bar.";
+                case Category.RareDrops: return "boss drops and rare finds: hard antlers, crypt keys, the wishbone, dragon tears.";
+                case Category.Stone: return "any heavy building stone: stone, grausten, black marble.";
+                case Category.Wood: return "any wood: wood, finewood, core wood, ancient bark, yggdrasil wood, ashwood.";
+                case Category.MobScraps: return "what creatures drop: resin, feathers, leather, hides, bone, guck, ooze, chitin.";
+                case Category.Food: return "anything you can eat: cooked and raw food, berries, mushrooms, honey.";
+                case Category.Trophies: return "every trophy.";
+                case Category.Seeds: return "seeds, cones and plants for farming and planting.";
+                default: return "everything in no group above.";
+            }
+        }
+
+        /// <summary>The vanilla item names listed for a group (Food and Trophies also take any food or trophy).</summary>
+        public static IEnumerable<string> PrefabsOf(Category c)
+        {
+            foreach (var kv in ByPrefab)
+                if (kv.Value == c) yield return kv.Key;
         }
 
         /// <summary>Every vanilla prefab name the category map knows (tests check them against the game).</summary>

@@ -5,73 +5,96 @@ using UnityEngine;
 
 namespace LeaveIt.Config
 {
-    /// <summary>Typed wrapper around BepInEx config entries. See PLAN.md, Decisions.</summary>
+    /// <summary>
+    /// The config file, kept small: which groups auto-pickup takes (Filters), your own lists (Lists), the server's
+    /// locked list (Server), and a few options. Everything else is a fixed default.
+    /// </summary>
     public class LeaveItConfig
     {
-        // Keys: modifier + key. Shift is Valheim's run key, so the default modifier is Left Alt.
+        // Filters: one switch per group, plus Other (items in no group). The quick menu's chips and presets write these.
+        private readonly Dictionary<Category, ConfigEntry<bool>> _categories = new Dictionary<Category, ConfigEntry<bool>>();
+        public ConfigEntry<bool> AutoPickUncategorized { get; }
+
+        // Lists: your own per-item choices, over the groups.
+        public ConfigEntry<string> AllowedPrefabs { get; }
+        public ConfigEntry<string> BlockedPrefabs { get; }
+
+        // Server: never auto-picked for anyone, and players can't change it.
+        public ConfigEntry<string> ServerLocked { get; }
+
+        // Options
         public ConfigEntry<KeyCode> Modifier { get; }
         public ConfigEntry<KeyCode> HoverKey { get; }
         public ConfigEntry<KeyCode> MenuKey { get; }
-        public ConfigEntry<float> HoldSeconds { get; }
-
-        // Things I drop
-        public ConfigEntry<bool> BlockOwnDrops { get; }
         public ConfigEntry<TempBlockMode> DefaultTempBlockMode { get; }
         public ConfigEntry<int> TempBlockMinutes { get; }
-        public ConfigEntry<bool> DropBlocksApplyToOthers { get; }
-
-        // Filter
-        public ConfigEntry<Preset> ActivePreset { get; }
-        public ConfigEntry<string> BlockedPrefabs { get; }
-        public ConfigEntry<string> AllowedPrefabs { get; }
-        public ConfigEntry<bool> AutoPickUncategorized { get; }
-        private readonly Dictionary<Category, ConfigEntry<bool>> _categories = new Dictionary<Category, ConfigEntry<bool>>();
-
-        // Visuals
         public ConfigEntry<GroundMarker> Marker { get; }
-        public ConfigEntry<float> MarkerRange { get; }
 
-        // Server enforcement
-        public ConfigEntry<bool> ServerEnforcementEnabled { get; }
+        // Fixed defaults, not in the file. Tests may change them.
+        public float HoldSeconds { get; set; } = 0.6f;
+        public float MarkerRange { get; set; } = 10f;
+        /// <summary>Other players with Leave It leave your dropped piles alone too (they can still grab them by hand).</summary>
+        public bool DropBlocksApplyToOthers { get; set; } = true;
 
         public LeaveItConfig(ConfigFile file)
         {
-            Modifier = file.Bind("Keys", "Modifier", KeyCode.LeftAlt,
-                "Held with the hover key and the menu key. Not Shift by default: Shift is Valheim's run key.");
-            HoverKey = file.Bind("Keys", "HoverKey", KeyCode.E,
-                "With the modifier, on a dropped item: tap leaves this drop, hold never auto-picks that item type.");
-            MenuKey = file.Bind("Keys", "MenuKey", KeyCode.V,
-                "With the modifier: opens the quick menu. V alone stays Valheim's auto-pickup toggle.");
-            HoldSeconds = file.Bind("Keys", "HoldSeconds", 0.6f,
-                new ConfigDescription("How long to hold the hover key to block the whole item type.", new AcceptableValueRange<float>(0.2f, 2f)));
-
-            BlockOwnDrops = file.Bind("Drops", "LeaveMyDrops", true,
-                "Items you drop or throw out stay on the ground until the block ends.");
-            DefaultTempBlockMode = file.Bind("Drops", "StayDown", TempBlockMode.UntilGrabbed,
-                "How long a dropped item stays blocked: until you grab it by hand, for a number of minutes, or until you log out.");
-            TempBlockMinutes = file.Bind("Drops", "Minutes", 10,
-                new ConfigDescription("Minutes for StayDown = Timed.", new AcceptableValueRange<int>(1, 240)));
-            DropBlocksApplyToOthers = file.Bind("Drops", "OthersRespectMyDrops", true,
-                "Other players' auto-pickup also leaves your dropped items alone (they need Leave It too). They can still grab them by hand.");
-
-            ActivePreset = file.Bind("Filter", "Preset", Preset.Everything,
-                "Last preset picked in the quick menu. Custom = the category switches below.");
-            BlockedPrefabs = file.Bind("Filter", "BlockedPrefabs", "",
-                "Comma-separated prefab names never auto-picked (wins over categories).");
-            AllowedPrefabs = file.Bind("Filter", "AllowedPrefabs", "",
-                "Comma-separated prefab names always auto-picked (wins over categories).");
-            AutoPickUncategorized = file.Bind("Filter", "AutoPickOther", true,
-                "Auto-pick items that are in no category.");
             foreach (var cat in Categories.All)
-                _categories[cat] = file.Bind("Categories", cat.ToString(), true, $"Auto-pick {cat}.");
+                _categories[cat] = file.Bind("Filters", cat.ToString(), true, $"Auto-pick {Categories.Describe(cat)}");
+            AutoPickUncategorized = file.Bind("Filters", "Other", true, "Auto-pick everything in no group above (gear, tools, and the rest).");
 
-            Marker = file.Bind("Visuals", "GroundMarker", GroundMarker.Badge,
-                "How items auto-pickup will leave show on the ground: Badge (icon over the item), Ring (circle under it), Dim (item drawn darker), RevealOnModifier (badges while the modifier is held), or Off. Amber = you dropped it, grey = your rules.");
-            MarkerRange = file.Bind("Visuals", "MarkerRange", 10f,
-                new ConfigDescription("Meters around you that left items are marked. Badges fade out toward the edge.", new AcceptableValueRange<float>(3f, 30f)));
+            AllowedPrefabs = file.Bind("Lists", "Always", "",
+                "Items always auto-picked, even when their group is off. Comma-separated item (prefab) names, e.g. Stone,Coins.");
+            BlockedPrefabs = file.Bind("Lists", "Never", "",
+                "Items never auto-picked, even when their group is on. Comma-separated item (prefab) names.");
 
-            ServerEnforcementEnabled = file.Bind("Server", "EnforceServerRules", false,
-                "When true and the server runs Leave It, the server's blocked list is locked for every player. Not built yet.");
+            ServerLocked = file.Bind("Server", "Locked", "",
+                "Items never auto-picked by anyone. Set on the server; players can't change it (sent to players in a later version).");
+
+            Modifier = file.Bind("Options", "Modifier", KeyCode.LeftAlt, "Held with the hover key and the menu key.");
+            HoverKey = file.Bind("Options", "HoverKey", KeyCode.E,
+                "With the modifier, on an item on the ground: tap leaves this pile, hold sets always / never / back to its group.");
+            MenuKey = file.Bind("Options", "MenuKey", KeyCode.V, "With the modifier: opens the quick menu. V alone stays Valheim's auto-pickup toggle.");
+            DefaultTempBlockMode = file.Bind("Options", "WhenIDrop", TempBlockMode.UntilGrabbed,
+                "When you drop an item, leave that item type: until you grab one by hand (UntilGrabbed), for Minutes (Timed), until you log out (UntilLogout), or Off (vanilla).");
+            TempBlockMinutes = file.Bind("Options", "Minutes", 10,
+                new ConfigDescription("Minutes for WhenIDrop = Timed.", new AcceptableValueRange<int>(1, 240)));
+            Marker = file.Bind("Options", "GroundMarker", GroundMarker.Badge,
+                "How items auto-pickup will leave show on the ground: Badge, Ring, Dim, RevealOnModifier (badges while the modifier is held), or Off.");
+
+            Migrate(file);
+        }
+
+        /// <summary>
+        /// Moves values from the first test builds' layout (Categories, Filter, Drops, Keys, Visuals, Server) into this
+        /// one, then drops every entry this version doesn't use, so the file stays short.
+        /// </summary>
+        void Migrate(ConfigFile file)
+        {
+            var orphans = HarmonyLib.Traverse.Create(file).Property("OrphanedEntries").GetValue<Dictionary<ConfigDefinition, string>>();
+            if (orphans == null || orphans.Count == 0) return;
+
+            string Old(string section, string key) =>
+                orphans.TryGetValue(new ConfigDefinition(section, key), out var v) ? v : null;
+            void Move<T>(ConfigEntry<T> to, string section, string key)
+            {
+                var v = Old(section, key);
+                if (v != null) to.SetSerializedValue(v);
+            }
+
+            foreach (var kv in _categories) Move(kv.Value, "Categories", kv.Key.ToString());
+            Move(AutoPickUncategorized, "Filter", "AutoPickOther");
+            Move(AllowedPrefabs, "Filter", "AllowedPrefabs");
+            Move(BlockedPrefabs, "Filter", "BlockedPrefabs");
+            Move(Modifier, "Keys", "Modifier");
+            Move(HoverKey, "Keys", "HoverKey");
+            Move(MenuKey, "Keys", "MenuKey");
+            Move(DefaultTempBlockMode, "Drops", "StayDown");
+            if (Old("Drops", "LeaveMyDrops") == "false") DefaultTempBlockMode.Value = TempBlockMode.Off;
+            Move(TempBlockMinutes, "Drops", "Minutes");
+            Move(Marker, "Visuals", "GroundMarker");
+
+            orphans.Clear();
+            file.Save();
         }
 
         public bool CategoryAutoPick(Category c) => !_categories.TryGetValue(c, out var e) || e.Value;
@@ -83,19 +106,32 @@ namespace LeaveIt.Config
 
         public void ApplyPreset(Preset preset)
         {
-            ActivePreset.Value = preset;
             if (preset == Preset.Custom) return;
             foreach (var cat in Categories.All)
                 SetCategoryAutoPick(cat, Presets.AutoPicks(preset, cat));
             AutoPickUncategorized.Value = Presets.AutoPicksOther(preset);
         }
+
+        /// <summary>The preset the switches match right now, or Custom.</summary>
+        public Preset CurrentPreset()
+        {
+            foreach (var p in new[] { Preset.Everything, Preset.LeaveJunk, Preset.ValuablesOnly, Preset.ManualOnly })
+            {
+                var match = AutoPickUncategorized.Value == Presets.AutoPicksOther(p);
+                foreach (var c in Categories.All) match &= CategoryAutoPick(c) == Presets.AutoPicks(p, c);
+                if (match) return p;
+            }
+            return Preset.Custom;
+        }
     }
 
+    /// <summary>What dropping an item does. Values are stored on dropped items, so Off is last.</summary>
     public enum TempBlockMode
     {
         UntilGrabbed,
         Timed,
-        UntilLogout
+        UntilLogout,
+        Off,
     }
 
     public enum GroundMarker

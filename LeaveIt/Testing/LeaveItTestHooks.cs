@@ -224,6 +224,7 @@ namespace LeaveIt.Testing
             var cfg = plugin.Settings;
             var f = plugin.Filter;
             var saved = plugin.Config.Keys.ToDictionary(k => k, k => plugin.Config[k].BoxedValue);
+            var savedOthers = cfg.DropBlocksApplyToOthers;
             var fails = new List<string>();
             var n = 0;
             var me = P.GetPlayerID();
@@ -253,7 +254,8 @@ namespace LeaveIt.Testing
                 cfg.AutoPickUncategorized.Value = true;
                 cfg.BlockedPrefabs.Value = "";
                 cfg.AllowedPrefabs.Value = "";
-                cfg.DropBlocksApplyToOthers.Value = true;
+                cfg.DropBlocksApplyToOthers = true;
+                cfg.ServerLocked.Value = "";
                 f.ClearHolds();
             }
 
@@ -294,7 +296,8 @@ namespace LeaveIt.Testing
                 cfg.SetCategoryAutoPick(Filter.Category.Stone, false);
                 f.SetOverride("Stone", Filter.ItemOverride.Always);
                 Is("Always beats a group that's off", Filter.Why.Auto, Why("Stone"));
-                Is("Always is only that item", Filter.Why.CategoryOff, Why("Flint"));
+                Is("Always is only that item", Filter.Why.CategoryOff, Why("Grausten"));
+                Is("Flint is not building stone", Filter.Category.None, Filter.Categories.Of(Ref("Flint")));
                 cfg.AutoPickUncategorized.Value = false;
                 f.SetOverride(Other, Filter.ItemOverride.Always);
                 Is("Always beats Other items off", Filter.Why.Auto, Why(Other));
@@ -311,6 +314,22 @@ namespace LeaveIt.Testing
                 cfg.AllowedPrefabs.Value = " stone , Coins ";
                 cfg.SetCategoryAutoPick(Filter.Category.Stone, false);
                 Is("lists ignore case and spaces", Filter.Why.Auto, Why("Stone"));
+
+                // The server's locked list beats everything you set.
+                Baseline();
+                cfg.ServerLocked.Value = "Coins";
+                Is("locked by the server", Filter.Why.ServerLocked, Why("Coins"));
+                f.SetOverride("Coins", Filter.ItemOverride.Always);
+                Is("players can't set a locked item", "", cfg.AllowedPrefabs.Value);
+                cfg.AllowedPrefabs.Value = "Coins";
+                Is("locked beats Always in the file", Filter.Why.ServerLocked, Why("Coins"));
+                Is("locked is only that item", Filter.Why.Auto, Why("Ruby"));
+
+                // Off: dropping does nothing (vanilla).
+                Baseline();
+                f.HoldType("Wood", Config.TempBlockMode.Off, 0);
+                Is("Off: dropping doesn't leave the type", Filter.Why.Auto, Why("Wood"));
+                Is("Off: a pile marked Off isn't left", Filter.Why.Auto, Why("Wood", new Filter.DropBlock { DroppedBy = me, Mode = Config.TempBlockMode.Off }));
 
                 // The hold key's cycle.
                 Baseline();
@@ -376,7 +395,7 @@ namespace LeaveIt.Testing
                 Baseline();
                 Is("no dropper: no block", Filter.Why.Auto, Why("Coins", Block(0, Config.TempBlockMode.UntilGrabbed)));
                 Is("someone else's pile, respected", Filter.Why.DropBlock, Why("Coins", Block(me + 1, Config.TempBlockMode.UntilGrabbed)));
-                cfg.DropBlocksApplyToOthers.Value = false;
+                cfg.DropBlocksApplyToOthers = false;
                 Is("someone else's pile, not respected", Filter.Why.Auto, Why("Coins", Block(me + 1, Config.TempBlockMode.UntilGrabbed)));
                 Is("my own pile still stays", Filter.Why.DropBlock, Why("Coins", Block(me, Config.TempBlockMode.UntilGrabbed)));
                 Baseline();
@@ -410,6 +429,7 @@ namespace LeaveIt.Testing
             finally
             {
                 foreach (var kv in saved) plugin.Config[kv.Key].BoxedValue = kv.Value;
+                cfg.DropBlocksApplyToOthers = savedOthers;
                 f.ClearHolds();
             }
             return fails.Count == 0 ? $"ok {n}" : string.Join("\n", fails);
@@ -445,6 +465,34 @@ namespace LeaveIt.Testing
             var c = block.GetColor(id);
             return c.r < 0.6f ? "dim" : "normal";
         }
+
+        /// <summary>Fixed defaults that aren't in the config file: "holdSeconds" / "markerRange" set them; returns both.</summary>
+        [TestHook("leaveit.tuning")]
+        static string Tuning(Dictionary<string, object> args)
+        {
+            var cfg = LeaveItPlugin.Instance.Settings;
+            if (float.TryParse(S(args, "holdSeconds"), NumberStyles.Float, CultureInfo.InvariantCulture, out var h)) cfg.HoldSeconds = h;
+            if (float.TryParse(S(args, "markerRange"), NumberStyles.Float, CultureInfo.InvariantCulture, out var r)) cfg.MarkerRange = r;
+            return $"hold={cfg.HoldSeconds.ToString(CultureInfo.InvariantCulture)} range={cfg.MarkerRange.ToString(CultureInfo.InvariantCulture)}";
+        }
+
+        /// <summary>The preset the group switches match right now (Everything, LeaveJunk, ValuablesOnly, ManualOnly or Custom).</summary>
+        [TestHook("leaveit.preset")]
+        static string PresetNow(Dictionary<string, object> args) => LeaveItPlugin.Instance.Settings.CurrentPreset().ToString();
+
+        /// <summary>Switches the menu between the quick view ("false") and everything you've set ("true").</summary>
+        [TestHook("leaveit.menuFull")]
+        static string MenuFull(Dictionary<string, object> args)
+        {
+            var set = S(args, "set");
+            if (set.Length > 0) LeaveItPlugin.Instance.Menu.SetFull(set == "true");
+            return LeaveItPlugin.Instance.Menu.IsFull ? "true" : "false";
+        }
+
+        /// <summary>Types "name" into the menu's Add an item field and presses "list" (Always / Never). Returns "added" or the error.</summary>
+        [TestHook("leaveit.addItem")]
+        static string AddItem(Dictionary<string, object> args) =>
+            LeaveItPlugin.Instance.Menu.TestAdd(S(args, "name"), S(args, "list") != "Never");
 
         /// <summary>Simulates the item unloading and loading again: vanilla's m_autoPickup resets to true.</summary>
         [TestHook("leaveit.forgetVanillaFlag")]

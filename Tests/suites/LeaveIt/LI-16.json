@@ -27,14 +27,13 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/StayDown": "UntilGrabbed",
-        "Filter/Preset": "Everything",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Filter/AutoPickOther": "true",
-        "Categories/Stone": "true",
-        "Categories/Wood": "true",
-        "Categories/Treasure": "true"
+        "Options/WhenIDrop": "UntilGrabbed",
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Other": "true",
+        "Filters/Stone": "true",
+        "Filters/Wood": "true",
+        "Filters/Treasure": "true"
       }
     },
     {
@@ -64,7 +63,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AutoPickOther"
+        "key": "Filters/Other"
       },
       "expect": "False",
       "label": "Valuables only turns Other items off"
@@ -73,7 +72,7 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Categories/Stone"
+        "key": "Filters/Stone"
       },
       "expect": "False"
     },
@@ -95,7 +94,7 @@
       "do": "hook",
       "name": "leaveit.spawnLoose",
       "args": {
-        "prefab": "Flint",
+        "prefab": "Grausten",
         "count": 3
       }
     },
@@ -124,10 +123,10 @@
       "do": "hook",
       "name": "leaveit.count",
       "args": {
-        "prefab": "Flint"
+        "prefab": "Grausten"
       },
       "expect": "inv=0 ground=3",
-      "label": "Flint left"
+      "label": "Grausten left"
     },
     {
       "do": "hook",
@@ -155,16 +154,13 @@
       "do": "hook",
       "name": "leaveit.cfg",
       "args": {
-        "key": "Filter/AutoPickOther"
+        "key": "Filters/Other"
       },
       "expect": "True"
     },
     {
       "do": "hook",
-      "name": "leaveit.cfg",
-      "args": {
-        "key": "Filter/Preset"
-      },
+      "name": "leaveit.preset",
       "expect": "Custom",
       "label": "a chip makes the preset Custom"
     },
@@ -184,7 +180,7 @@
     {
       "do": "setconfig",
       "values": {
-        "Filter/AllowedPrefabs": "Stone"
+        "Lists/Always": "Stone"
       }
     },
     {
@@ -214,10 +210,7 @@
     },
     {
       "do": "hook",
-      "name": "leaveit.cfg",
-      "args": {
-        "key": "Filter/Preset"
-      },
+      "name": "leaveit.preset",
       "expect": "Everything"
     },
     {
@@ -228,7 +221,7 @@
       "do": "hook",
       "name": "leaveit.count",
       "args": {
-        "prefab": "Flint"
+        "prefab": "Grausten"
       },
       "expect": "inv=3 ground=0",
       "label": "Everything takes the rest"
@@ -244,14 +237,13 @@
     {
       "do": "setconfig",
       "values": {
-        "Drops/StayDown": "UntilGrabbed",
-        "Filter/Preset": "Everything",
-        "Filter/BlockedPrefabs": "",
-        "Filter/AllowedPrefabs": "",
-        "Filter/AutoPickOther": "true",
-        "Categories/Stone": "true",
-        "Categories/Wood": "true",
-        "Categories/Treasure": "true"
+        "Options/WhenIDrop": "UntilGrabbed",
+        "Lists/Never": "",
+        "Lists/Always": "",
+        "Filters/Other": "true",
+        "Filters/Stone": "true",
+        "Filters/Wood": "true",
+        "Filters/Treasure": "true"
       }
     }
   ],
