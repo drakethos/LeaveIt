@@ -77,7 +77,10 @@ jobs:
           cp .github/scripts/libs-ci-environment.props libs/environment.props
 
       - name: Stage game DLLs from Pfhoenix package
-        run: bash .github/scripts/stage-ci-valheim.sh libs/packages ci_valheim
+        run: |
+          bash .github/scripts/stage-ci-valheim.sh libs/packages ci_valheim
+          # JotunnLib's props find game DLLs through VALHEIM_INSTALL.
+          echo "VALHEIM_INSTALL=$(pwd)/ci_valheim" >> "$GITHUB_ENV"
 
       - name: Build
         env:

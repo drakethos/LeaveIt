@@ -20,6 +20,11 @@ cp "$LIB/"*.dll "$MANAGED/"
 cp "$LIB/assembly_valheim.dll" "$PUBLICIZED/assembly_valheim_publicized.dll"
 cp "$LIB/assembly_utils.dll"   "$PUBLICIZED/assembly_utils_publicized.dll"
 cp "$LIB/gui_framework.dll"    "$PUBLICIZED/gui_framework_publicized.dll"
+# JotunnLib's props (imported by the grafted Libs module build) reference these publicized copies too.
+for src in assembly_googleanalytics assembly_guiutils assembly_lux assembly_postprocessing \
+           assembly_simplemeshcombine assembly_sunshafts SoftReferenceableAssets; do
+  if [ -f "$LIB/$src.dll" ]; then cp "$LIB/$src.dll" "$PUBLICIZED/${src}_publicized.dll"; fi
+done
 cp "$LIB/0Harmony.dll" "$BEPINEX/"
 cp "$LIB/bepinex.dll"  "$BEPINEX/BepInEx.dll"
 echo "Staged stub Valheim at $OUT (from $LIB)"
