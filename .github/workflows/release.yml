@@ -111,7 +111,7 @@ jobs:
           cp README.md icon.png CHANGELOG.md "$PKG_DIR/"
           dotnet msbuild LeaveIt/LeaveIt.csproj \
             /p:Version="$VERSION" \
-            /p:ThunderstoreManifestDir="$PKG_DIR" \
+            /p:ThunderstoreManifestDir="$(pwd)/$PKG_DIR" \
             /p:DrakeModsLibsGraftTargets="$(pwd)/libs/Modules/DrakeModsLibs.Graft.targets" \
             /t:WriteThunderstoreManifest \
             /v:minimal
