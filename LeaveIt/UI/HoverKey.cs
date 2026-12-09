@@ -144,9 +144,39 @@ namespace LeaveIt.UI
 
         public static void Notify(string message)
         {
-            if (!string.IsNullOrEmpty(message))
-                Player.m_localPlayer?.Message(MessageHud.MessageType.TopLeft, message);
+            if (string.IsNullOrEmpty(message) || Player.m_localPlayer == null) return;
+            try
+            {
+                if (_message == null)
+                {
+                    // Character.Message gained parameters across game versions, and the release build compiles against
+                    // older reference DLLs: find it by its first two parameters and fill the rest with defaults.
+                    foreach (var m in typeof(Character).GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+                    {
+                        var ps = m.GetParameters();
+                        if (m.Name == "Message" && ps.Length >= 2 && ps[0].ParameterType == typeof(MessageHud.MessageType) && ps[1].ParameterType == typeof(string))
+                        {
+                            _message = m;
+                            break;
+                        }
+                    }
+                }
+                if (_message == null) return;
+                var p = _message.GetParameters();
+                var args = new object[p.Length];
+                args[0] = MessageHud.MessageType.TopLeft;
+                args[1] = message;
+                for (var i = 2; i < p.Length; i++)
+                    args[i] = p[i].HasDefaultValue ? p[i].DefaultValue : (p[i].ParameterType.IsValueType ? Activator.CreateInstance(p[i].ParameterType) : null);
+                _message.Invoke(Player.m_localPlayer, args);
+            }
+            catch (Exception e)
+            {
+                LeaveItPlugin.LogOnce("message", $"Couldn't show a message: {e.Message}");
+            }
         }
+
+        static System.Reflection.MethodInfo _message;
     }
 
     /// <summary>The words shown in hover text and messages.</summary>

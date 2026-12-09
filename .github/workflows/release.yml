@@ -1,0 +1,216 @@
+name: Release
+
+# Hexium only (no Thunderstore). Push a tag to release:
+#   Stable: v0.9.0          -> Hexium + GitHub release
+#   Beta:   v0.9.0-beta.1   -> Hexium + GitHub prerelease
+# The tag must match <Version> in mod.package.props, and CHANGELOG.md needs a "## <version>" section.
+#
+# Leave It has no DrakeModsLibs dependency: its menu is the DrakeModsLibs UI module, grafted in at build time
+# (DrakeLibsModules=UI) and merged into LeaveIt.dll by ILRepack. The Libs source is checked out at a pinned commit.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+env:
+  # DrakesWorkshopLibs commit with Modules/DrakeModsLibs.Graft.targets (feature/libs-modules).
+  LIBS_REF: 0188bbd462ff928919a231498150cc385067b460
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+      is_prerelease: ${{ steps.ver.outputs.is_prerelease }}
+      zip: ${{ steps.pkg.outputs.zip }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout DrakeModsLibs (graft source)
+        uses: actions/checkout@v4
+        with:
+          repository: drakethos/DrakesWorkshopLibs
+          ref: ${{ env.LIBS_REF }}
+          path: libs
+
+      - name: Resolve release version
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          TAG_VERSION="${TAG#v}"
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            IS_PRERELEASE=false
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$ ]]; then
+            IS_PRERELEASE=true
+          else
+            echo "::error::Tag ${TAG} must be vX.Y.Z (stable) or vX.Y.Z-beta.N / -alpha.N / -rc.N (prerelease)." >&2
+            exit 1
+          fi
+          PKG_VERSION=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' mod.package.props | head -1 | xargs)
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag ${TAG} (${TAG_VERSION}) does not match mod.package.props (${PKG_VERSION})." >&2
+            exit 1
+          fi
+          echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # Libs' packages: ILRepack (merge), JotunnLib (the module project's props), Pfhoenix stubs, net48 reference assemblies.
+      # libs/packages is a symlink in the Libs repo (to a sibling checkout): replace it with a real folder.
+      - name: Restore NuGet packages
+        run: |
+          rm -rf libs/packages
+          nuget restore libs/packages.config -PackagesDirectory libs/packages
+          # The grafted module build imports libs/environment.props: give it the .NET 4.8 reference pack.
+          cp .github/scripts/libs-ci-environment.props libs/environment.props
+
+      - name: Stage game DLLs from Pfhoenix package
+        run: bash .github/scripts/stage-ci-valheim.sh libs/packages ci_valheim
+
+      - name: Build
+        env:
+          CI_NET48_FWPATH: ${{ github.workspace }}/libs/packages/Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3/build
+          CI_SKIP_POST_BUILD: "true"
+        run: |
+          CI_ROOT="$(pwd)/ci_valheim"
+          MANAGED="$CI_ROOT/valheim_Data/Managed"
+          dotnet msbuild LeaveIt/LeaveIt.csproj \
+            /p:Configuration=Release \
+            /p:TargetFrameworkVersion=v4.8 \
+            /p:BepInExPath="$CI_ROOT/BepInEx" \
+            /p:CorlibPath="$MANAGED" \
+            /p:PublicizedAssembliesPath="$MANAGED/publicized_assemblies" \
+            /p:DrakeModsLibsGraftTargets="$(pwd)/libs/Modules/DrakeModsLibs.Graft.targets" \
+            /p:Version="${{ steps.ver.outputs.version }}" \
+            /t:Build \
+            /v:minimal
+
+      - name: Assemble package
+        id: pkg
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          PKG_DIR="DrakeMods-LeaveIt-${VERSION}"
+          ZIP_NAME="DrakeMods-LeaveIt-${VERSION}.zip"
+          mkdir -p "$PKG_DIR/plugins"
+          cp LeaveIt/bin/Release/LeaveIt.dll "$PKG_DIR/plugins/"
+          cp README.md icon.png CHANGELOG.md "$PKG_DIR/"
+          dotnet msbuild LeaveIt/LeaveIt.csproj \
+            /p:Version="$VERSION" \
+            /p:ThunderstoreManifestDir="$PKG_DIR" \
+            /p:DrakeModsLibsGraftTargets="$(pwd)/libs/Modules/DrakeModsLibs.Graft.targets" \
+            /t:WriteThunderstoreManifest \
+            /v:minimal
+          cat "$PKG_DIR/manifest.json"
+          (cd "$PKG_DIR" && zip -r "../$ZIP_NAME" .)
+
+          python3 .github/scripts/check-gale-layout.py "$ZIP_NAME" "DrakeMods-LeaveIt" --expect "LeaveIt.dll"
+
+          # Exactly one icon.png at the zip root, 256x256.
+          python3 - "$ZIP_NAME" <<'PY'
+          import struct, sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          icons = [n for n in z.namelist() if n.split("/")[-1] == "icon.png"]
+          if icons != ["icon.png"]:
+              raise SystemExit(f"need exactly one icon.png at the zip root, found {icons}")
+          data = z.read("icon.png")
+          w, h = struct.unpack(">II", data[16:24])
+          if data[:8] != b"\x89PNG\r\n\x1a\n" or (w, h) != (256, 256):
+              raise SystemExit(f"icon.png must be a 256x256 PNG, got {w}x{h}")
+          print(f"OK icon.png {w}x{h}")
+          PY
+
+          echo "zip=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+          ls -lh "$ZIP_NAME"
+
+      - name: Write release notes
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          IS_PRERELEASE: ${{ steps.ver.outputs.is_prerelease }}
+          REPO: ${{ github.repository }}
+        run: |
+          SECTION=$(awk -v v="## ${VERSION}" '
+            $0 == v { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e 's/^###/##/')
+          if [ -z "$(printf '%s' "$SECTION" | tr -d '[:space:]')" ]; then
+            echo "::error::CHANGELOG.md has no '## ${VERSION}' section (or it is empty)." >&2
+            exit 1
+          fi
+          {
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              echo "> **Beta build.** Please [report bugs](https://github.com/${REPO}/issues) with your \`BepInEx/LogOutput.log\`."
+              echo
+            fi
+            printf '%s\n' "$SECTION"
+            echo
+            echo "## Install"
+            echo "- **Hexium:** https://valheim.hexium.gg/mods/DrakeMods/LeaveIt"
+            echo "- **Zip below:** use your mod manager's \"Import local mod\" (Gale, r2modman), or extract into \`BepInEx/plugins/DrakeMods-LeaveIt/\`."
+            echo "- Client mod; install it on the server too if you want server-locked items. Needs BepInEx only."
+            echo
+            echo "---"
+            echo "Full history: [CHANGELOG.md](https://github.com/${REPO}/blob/${TAG}/CHANGELOG.md) | How to use it: [README](https://github.com/${REPO}/blob/${TAG}/README.md)"
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "Leave It ${{ steps.ver.outputs.version }}${{ steps.ver.outputs.is_prerelease == 'true' && ' (beta)' || '' }}"
+          prerelease: ${{ steps.ver.outputs.is_prerelease == 'true' }}
+          body_path: release-notes.md
+          files: ${{ steps.pkg.outputs.zip }}
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-zip
+          path: ${{ steps.pkg.outputs.zip }}
+          if-no-files-found: error
+
+  publish-hexium:
+    needs: build-and-release
+    # Kill switch: repo variable HEXIUM_PUBLISH=false skips the upload (the GitHub release is still made).
+    if: vars.HEXIUM_PUBLISH != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout publish script
+        uses: actions/checkout@v4
+
+      - name: Download package zip
+        uses: actions/download-artifact@v4
+        with:
+          name: package-zip
+          path: dist
+
+      - name: Publish package to Hexium
+        env:
+          HEXIUM_TOKEN: ${{ secrets.HEXIUM_TOKEN }}
+          ZIP_NAME: ${{ needs.build-and-release.outputs.zip }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HEXIUM_TOKEN}" ]; then
+            echo "::error::HEXIUM_TOKEN secret is not set" >&2
+            exit 1
+          fi
+          python3 .github/scripts/publish-hexium.py \
+            --file "dist/${ZIP_NAME}" \
+            --repository "https://valheim.hexium.gg" \
+            --namespace "DrakeMods" \
+            --communities "valheim" \
+            --categories "Quality of Life,Valheim 1.0"

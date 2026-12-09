@@ -34,6 +34,8 @@
     <Reference Include="BepInEx"><HintPath>$(BepInExPath)\core\BepInEx.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="assembly_valheim"><HintPath>$(PublicizedAssembliesPath)\assembly_valheim_publicized.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="assembly_utils"><HintPath>$(PublicizedAssembliesPath)\assembly_utils_publicized.dll</HintPath><Private>False</Private></Reference>
+    <!-- Localization: in assembly_guiutils on the CI stub refs (Pfhoenix); the live game also ships that DLL. -->
+    <Reference Include="assembly_guiutils" Condition="Exists('$(CorlibPath)\assembly_guiutils.dll')"><HintPath>$(CorlibPath)\assembly_guiutils.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="assembly_guiframework"><HintPath>$(PublicizedAssembliesPath)\gui_framework_publicized.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="UnityEngine"><HintPath>$(CorlibPath)\UnityEngine.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(CorlibPath)\UnityEngine.CoreModule.dll</HintPath><Private>False</Private></Reference>
@@ -70,6 +72,18 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\README.md"><Link>README.md</Link><CopyToOutputDirectory>Always</CopyToOutputDirectory></Content>
+    <Content Include="..\CHANGELOG.md"><Link>CHANGELOG.md</Link><CopyToOutputDirectory>Always</CopyToOutputDirectory></Content>
+    <Content Include="..\icon.png"><Link>icon.png</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
   </ItemGroup>
+  <!-- Thunderstore / Hexium package: the DLL under plugins/ (Gale and r2modman keep folders only there);
+       manifest.json, icon.png, README.md and CHANGELOG.md at the zip root. Zipped with forward slashes. -->
+  <Target Name="PackageMod" AfterTargets="Build" DependsOnTargets="ResolveThunderstorePaths;WriteThunderstoreManifest" Condition="'$(SkipPackageMod)' != 'true'">
+    <MakeDir Directories="$(ThunderstoreFolder)" />
+    <Copy SourceFiles="$(TargetDir)$(TargetFileName)" DestinationFolder="$(ThunderstoreFolder)/plugins" />
+    <Copy SourceFiles="$(TargetDir)README.md" DestinationFiles="$(ThunderstoreFolder)/README.md" />
+    <Copy SourceFiles="$(TargetDir)icon.png" DestinationFiles="$(ThunderstoreFolder)/icon.png" />
+    <Copy SourceFiles="$(TargetDir)CHANGELOG.md" DestinationFiles="$(ThunderstoreFolder)/CHANGELOG.md" />
+    <Exec Command="$(DrakePython) &quot;$(DrakeBuildPy)&quot; posix-zip -SourceDir &quot;$(ThunderstoreFolder)&quot; -ZipPath &quot;$(ZipOutput)&quot;" Condition="'$(CI_SKIP_POST_BUILD)' == '' and '$(DrakeBuildPy)' != ''" />
+  </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

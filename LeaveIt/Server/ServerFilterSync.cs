@@ -18,6 +18,9 @@ namespace LeaveIt.Server
     /// </summary>
     public static class ServerFilterSync
     {
+        // ZRoutedRpc.Everybody is a const in the live game but a field in the release build's reference DLLs: use the value.
+        const long Everybody = 0L;
+
         public const string RpcHello = "LeaveIt_Hello";         // client -> server: playerId, session
         public const string RpcRulesSync = "LeaveIt_RulesSync"; // server -> clients: locked csv, live sessions
 
@@ -85,7 +88,7 @@ namespace LeaveIt.Server
         internal static void Broadcast()
         {
             if (!_registered || ZRoutedRpc.instance == null || ZNet.instance == null || !ZNet.instance.IsServer()) return;
-            ZRoutedRpc.instance.InvokeRoutedRPC(ZRoutedRpc.Everybody, RpcRulesSync, Pack());
+            ZRoutedRpc.instance.InvokeRoutedRPC(Everybody, RpcRulesSync, Pack());
             Broadcasts++;
         }
 

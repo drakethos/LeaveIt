@@ -1,0 +1,15 @@
+<Project>
+  <!-- CI only: copied to libs/environment.props, which the grafted Libs module build imports
+       (Modules/Directory.Build.props). Gives that sub-build the .NET 4.8 reference pack (mscorlib + netstandard facade)
+       the same way LeaveIt's Directory.Build.props does from CI_NET48_FWPATH. Paths come from the parent build's
+       global properties (CorlibPath, PublicizedAssembliesPath, BepInExPath). -->
+  <PropertyGroup Condition="'$(CI_NET48_FWPATH)' != ''">
+    <TargetFrameworkRootPath>$(CI_NET48_FWPATH)/</TargetFrameworkRootPath>
+  </PropertyGroup>
+  <Import Project="$(CI_NET48_FWPATH)/Microsoft.NETFramework.ReferenceAssemblies.net48.targets"
+          Condition="'$(CI_NET48_FWPATH)' != '' and Exists('$(CI_NET48_FWPATH)/Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" />
+  <!-- Unity's UIElements / TextCore stubs are built against netstandard 2.1; the net48 pack only has the 2.0 facade. -->
+  <ItemGroup Condition="'$(CI_NET48_FWPATH)' != '' and Exists('$(CorlibPath)/netstandard.dll')">
+    <Reference Include="netstandard"><HintPath>$(CorlibPath)/netstandard.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+</Project>

@@ -6,7 +6,7 @@
     <ThunderstoreAuthor>DrakeMods</ThunderstoreAuthor>
     <RootNamespace>LeaveIt</RootNamespace>
     <AssemblyName>LeaveIt</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.9.0</Version>
     <BepInPluginName>Leave It</BepInPluginName>
     <BepInGuid>com.drakemods.leaveit</BepInGuid>
     <ModInfoClass>LeaveItPlugin</ModInfoClass>
