@@ -84,9 +84,17 @@ namespace LeaveIt
                 if (Menu.IsOpen) Menu.Close();
                 return;
             }
-            if (!Input.GetKey(Settings.Modifier.Value) || !Input.GetKeyDown(Settings.MenuKey.Value)) return;
+            if (!Input.GetKey(Settings.Modifier.Value) || !MenuPressed()) return;
             if (!Menu.IsOpen && HoverKey.InputBlocked()) return;
             Menu.Toggle();
+        }
+
+        /// <summary>The menu key went down: the override if one is set, otherwise Valheim's own "AutoPickup" button (follows rebinding).</summary>
+        private bool MenuPressed()
+        {
+            var key = Settings.MenuKey.Value;
+            if (key != KeyCode.None) return Input.GetKeyDown(key);
+            return ZInput.GetButtonDown("AutoPickup");
         }
 
         private void OnDestroy()

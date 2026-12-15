@@ -53,7 +53,8 @@ namespace LeaveIt.Config
             Modifier = file.Bind("Options", "Modifier", KeyCode.LeftAlt, "Held with the hover key and the menu key.");
             HoverKey = file.Bind("Options", "HoverKey", KeyCode.E,
                 "With the modifier, on an item on the ground: tap leaves this pile, hold sets always / never / back to its group.");
-            MenuKey = file.Bind("Options", "MenuKey", KeyCode.V, "With the modifier: opens the quick menu. V alone stays Valheim's auto-pickup toggle.");
+            MenuKey = file.Bind("Options", "MenuKeyOverride", KeyCode.None,
+                "With the modifier: opens the quick menu. None (default) uses Valheim's own auto-pickup key, whatever you have it bound to. Set a key here only to use a different one. The auto-pickup key alone stays vanilla's toggle.");
             DefaultTempBlockMode = file.Bind("Options", "WhenIDrop", TempBlockMode.UntilGrabbed,
                 "When you drop an item, leave that item type: until you grab one by hand (UntilGrabbed), for Minutes (Timed), until you log out (UntilLogout), or Off (vanilla).");
             TempBlockMinutes = file.Bind("Options", "Minutes", 10,
@@ -87,7 +88,6 @@ namespace LeaveIt.Config
             Move(BlockedPrefabs, "Filter", "BlockedPrefabs");
             Move(Modifier, "Keys", "Modifier");
             Move(HoverKey, "Keys", "HoverKey");
-            Move(MenuKey, "Keys", "MenuKey");
             Move(DefaultTempBlockMode, "Drops", "StayDown");
             if (Old("Drops", "LeaveMyDrops") == "false") DefaultTempBlockMode.Value = TempBlockMode.Off;
             Move(TempBlockMinutes, "Drops", "Minutes");

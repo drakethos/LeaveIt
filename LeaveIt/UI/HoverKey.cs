@@ -206,6 +206,26 @@ namespace LeaveIt.UI
 
         public static string KeyText(KeyCode modifier, KeyCode key) => $"{KeyName(modifier)}+{KeyName(key)}";
 
+        /// <summary>"Alt+P": the modifier plus the menu override, or plus whatever Valheim's auto-pickup key is bound to.</summary>
+        public static string MenuKeyText(Config.LeaveItConfig cfg)
+        {
+            if (cfg.MenuKey.Value != KeyCode.None) return KeyText(cfg.Modifier.Value, cfg.MenuKey.Value);
+            return $"{KeyName(cfg.Modifier.Value)}+{AutoPickupKeyName()}";
+        }
+
+        static string AutoPickupKeyName()
+        {
+            try
+            {
+                // Looked up by reflection so a changed signature degrades to a generic label instead of failing to load.
+                var m = HarmonyLib.AccessTools.Method(typeof(ZInput), "GetBoundKeyString", new[] { typeof(string), typeof(bool) });
+                var s = m?.Invoke(ZInput.instance, new object[] { "AutoPickup", false }) as string;
+                if (!string.IsNullOrEmpty(s)) return s.ToUpperInvariant();
+            }
+            catch { }
+            return "auto-pickup key";
+        }
+
         public static string KeyName(KeyCode k)
         {
             switch (k)

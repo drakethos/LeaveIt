@@ -38,7 +38,7 @@ All three keys can be changed in the config.
 - **[Filters]** has one on/off switch per group, plus Other.
 - **[Lists]** has **Always** and **Never**, as comma-separated item IDs such as `Stone,Coins`.
 - **[Server]** has **Locked**: items nobody's auto-pickup takes (see below).
-- **[Options]** has the keys (Modifier, HoverKey, MenuKey), WhenIDrop, Minutes and GroundMarker.
+- **[Options]** has the keys (Modifier, HoverKey, MenuKeyOverride), WhenIDrop, Minutes and GroundMarker.
 
 The menu writes these for you, so you rarely need to open the file.
 

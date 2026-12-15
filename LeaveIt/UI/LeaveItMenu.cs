@@ -205,7 +205,7 @@ namespace LeaveIt.UI
             _keys = new VisualElement().Column();
             _keys.Add(Heading("Keys"));
             var hover = Labels.KeyText(Cfg.Modifier.Value, Cfg.HoverKey.Value);
-            var menu = Labels.KeyText(Cfg.Modifier.Value, Cfg.MenuKey.Value);
+            var menu = Labels.MenuKeyText(Cfg);
             _keys.Add(UkControls.Text($"{hover} on an item: tap = leave this pile, hold = always / never / back to its group", 13, UkTheme.TextMuted));
             _keys.Add(UkControls.Text($"{menu}: this menu. Change keys in the config file (Options).", 13, UkTheme.TextMuted));
             Add(col, _keys);
