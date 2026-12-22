@@ -67,6 +67,12 @@
     {
       "do": "hook",
       "name": "leaveit.menuText",
+      "contains": ": this menu (the game's auto-pickup key",
+      "label": "the menu key shown is the game's auto-pickup bind"
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuText",
       "contains": "ALWAYS AUTO-PICKED",
       "label": "full view lists your choices"
     },

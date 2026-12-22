@@ -1,5 +1,5 @@
 {
-  "name": "LI-08 Alt+V opens the quick menu without touching vanilla's V; presets, switches and stay-down work",
+  "name": "LI-08 Alt + the game's auto-pickup key opens the quick menu without toggling vanilla; presets, switches and stay-down work",
   "description": "Real keys and clicks. Alt+V opens and closes the menu and leaves vanilla auto-pickup alone; V alone still toggles vanilla. Clicking presets sets the categories, a category switch makes the preset Custom, and the stay-down buttons set the mode. TestLab's key presses don't reach ZInput buttons, so vanilla's toggle is pressed as the AutoPickup button.",
   "steps": [
     {
@@ -63,12 +63,6 @@
     },
     {
       "do": "presskey",
-      "button": "AutoPickup",
-      "frames": 2,
-      "label": "vanilla's AutoPickup button while Alt is held"
-    },
-    {
-      "do": "presskey",
       "frames": 2,
       "button": "AutoPickup"
     },
@@ -81,13 +75,13 @@
       "do": "hook",
       "name": "leaveit.menuOpen",
       "expect": "true",
-      "label": "Alt+V opened the menu"
+      "label": "Alt + the game's auto-pickup key opened the menu"
     },
     {
       "do": "hook",
       "name": "leaveit.vanillaAuto",
       "expect": "true",
-      "label": "Alt+V left vanilla auto-pickup on"
+      "label": "and didn't toggle vanilla auto-pickup"
     },
     {
       "do": "screenshot",
@@ -186,12 +180,6 @@
       "do": "presskey",
       "frames": 2,
       "button": "AutoPickup"
-    },
-    {
-      "do": "presskey",
-      "button": "AutoPickup",
-      "frames": 2,
-      "label": "vanilla's AutoPickup button while Alt is held"
     },
     {
       "do": "holdkey",

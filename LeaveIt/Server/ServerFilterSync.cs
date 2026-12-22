@@ -71,6 +71,7 @@ namespace LeaveIt.Server
             {
                 cfg.ServerLocked.SettingChanged -= OnLockedChanged;
                 cfg.ServerLocked.SettingChanged += OnLockedChanged;
+                _fileLocked = ReadFileLocked();
                 WatchConfigFile();
             }
         }
@@ -177,8 +178,8 @@ namespace LeaveIt.Server
             if (_reloadAt > 0f && time >= _reloadAt)
             {
                 _reloadAt = 0f;
-                try { LeaveItPlugin.Instance?.Config.Reload(); }
-                catch (Exception e) { LeaveItPlugin.LogOnce("reload", $"Couldn't reload the config: {e.Message}"); }
+                try { ApplyFileLocked(); }
+                catch (Exception e) { LeaveItPlugin.LogOnce("reload", $"Couldn't read the Locked list from the config file: {e.Message}"); }
             }
 
             if (time < _nextPoll) return;
@@ -188,6 +189,42 @@ namespace LeaveIt.Server
             if (gone.Count == 0) return;
             foreach (var uid in gone) _peers.Remove(uid);
             Broadcast();
+        }
+
+        static string _fileLocked;
+
+        /// <summary>
+        /// The config file changed on disk: apply its [Server] Locked line if someone edited it. Only that line, and only
+        /// when it differs from what the file said before, so our own saves (and settings changed in game but not yet
+        /// written) are never undone by a full reload.
+        /// </summary>
+        static void ApplyFileLocked()
+        {
+            var now = ReadFileLocked();
+            if (now == null || now == _fileLocked) return;
+            _fileLocked = now;
+            var cfg = LeaveItPlugin.Instance?.Settings;
+            if (cfg != null && cfg.ServerLocked.Value != now) cfg.ServerLocked.Value = now;
+        }
+
+        /// <summary>The value of "Locked = ..." under [Server] in the config file, or null if it can't be read.</summary>
+        static string ReadFileLocked()
+        {
+            var path = LeaveItPlugin.Instance?.Config.ConfigFilePath;
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+            string[] lines;
+            try { lines = File.ReadAllLines(path); }
+            catch (IOException) { return null; } // still being written: the next change event retries
+            var section = "";
+            foreach (var raw in lines)
+            {
+                var line = raw.Trim();
+                if (line.StartsWith("[") && line.EndsWith("]")) { section = line.Substring(1, line.Length - 2).Trim(); continue; }
+                if (section != "Server" || line.StartsWith("#")) continue;
+                var eq = line.IndexOf('=');
+                if (eq > 0 && line.Substring(0, eq).Trim() == "Locked") return line.Substring(eq + 1).Trim();
+            }
+            return "";
         }
 
         static void WatchConfigFile()
