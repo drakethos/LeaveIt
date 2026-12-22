@@ -25,7 +25,6 @@ namespace LeaveIt.Config
         // Options
         public ConfigEntry<KeyCode> Modifier { get; }
         public ConfigEntry<KeyCode> HoverKey { get; }
-        public ConfigEntry<KeyCode> MenuKey { get; }
         public ConfigEntry<TempBlockMode> DefaultTempBlockMode { get; }
         public ConfigEntry<int> TempBlockMinutes { get; }
         public ConfigEntry<GroundMarker> Marker { get; }
@@ -50,10 +49,10 @@ namespace LeaveIt.Config
             ServerLocked = file.Bind("Server", "Locked", "",
                 "Items never auto-picked by anyone, comma-separated. Set it in the server's file: it's sent to every player who joins, and again when you edit it. Players can't change it. In single player or when you host, this list applies to you.");
 
-            Modifier = file.Bind("Options", "Modifier", KeyCode.LeftAlt, "Held with the hover key and the menu key.");
+            Modifier = file.Bind("Options", "Modifier", KeyCode.LeftAlt,
+                "Held with the hover key, and with the game's auto-pickup key (V unless you rebind it in the game's settings) to open the quick menu.");
             HoverKey = file.Bind("Options", "HoverKey", KeyCode.E,
                 "With the modifier, on an item on the ground: tap leaves this pile, hold sets always / never / back to its group.");
-            MenuKey = file.Bind("Options", "MenuKey", KeyCode.V, "With the modifier: opens the quick menu. V alone stays Valheim's auto-pickup toggle.");
             DefaultTempBlockMode = file.Bind("Options", "WhenIDrop", TempBlockMode.UntilGrabbed,
                 "When you drop an item, leave that item type: until you grab one by hand (UntilGrabbed), for Minutes (Timed), until you log out (UntilLogout), or Off (vanilla).");
             TempBlockMinutes = file.Bind("Options", "Minutes", 10,
@@ -87,7 +86,6 @@ namespace LeaveIt.Config
             Move(BlockedPrefabs, "Filter", "BlockedPrefabs");
             Move(Modifier, "Keys", "Modifier");
             Move(HoverKey, "Keys", "HoverKey");
-            Move(MenuKey, "Keys", "MenuKey");
             Move(DefaultTempBlockMode, "Drops", "StayDown");
             if (Old("Drops", "LeaveMyDrops") == "false") DefaultTempBlockMode.Value = TempBlockMode.Off;
             Move(TempBlockMinutes, "Drops", "Minutes");

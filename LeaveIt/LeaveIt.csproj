@@ -64,6 +64,7 @@
     <Compile Include="UI\LeaveItMenu.cs" />
     <Compile Include="UI\RecentLog.cs" />
     <Compile Include="UI\GroundMarkers.cs" />
+    <Compile Include="UI\GameKeys.cs" />
     <Compile Include="Patches\MenuKeyPatches.cs" />
     <Compile Include="Testing\LeaveItTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>

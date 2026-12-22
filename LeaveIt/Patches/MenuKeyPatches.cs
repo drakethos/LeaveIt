@@ -9,8 +9,8 @@ using UnityEngine;
 namespace LeaveIt.Patches
 {
     /// <summary>
-    /// Player.Update toggles vanilla auto-pickup on <c>ZInput.GetButtonDown("AutoPickup")</c> (V). LeaveIt's menu is
-    /// modifier + V, so that one check is wrapped to ignore V while the LeaveIt modifier is held. V alone stays vanilla.
+    /// Player.Update toggles vanilla auto-pickup on <c>ZInput.GetButtonDown("AutoPickup")</c> (V unless rebound). LeaveIt's menu is
+    /// modifier + that same button, so that one check is wrapped to ignore it while the LeaveIt modifier is held.
     /// </summary>
     [HarmonyPatch(typeof(Player), "Update")]
     internal static class VanillaAutoPickupKeyPatch

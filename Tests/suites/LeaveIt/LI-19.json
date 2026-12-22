@@ -43,8 +43,8 @@
     },
     {
       "do": "presskey",
-      "key": "V",
-      "frames": 2
+      "frames": 2,
+      "button": "AutoPickup"
     },
     {
       "do": "holdkey",
@@ -247,8 +247,8 @@
     },
     {
       "do": "presskey",
-      "key": "V",
-      "frames": 2
+      "frames": 2,
+      "button": "AutoPickup"
     },
     {
       "do": "holdkey",

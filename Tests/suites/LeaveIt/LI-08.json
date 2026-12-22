@@ -33,6 +33,31 @@
       "expect": "true"
     },
     {
+      "do": "hook",
+      "name": "leaveit.menuClose"
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt"
+    },
+    {
+      "do": "presskey",
+      "key": "V",
+      "input": "unity",
+      "frames": 2
+    },
+    {
+      "do": "holdkey",
+      "key": "LeftAlt",
+      "on": false
+    },
+    {
+      "do": "hook",
+      "name": "leaveit.menuOpen",
+      "expect": "false",
+      "label": "the menu isn't hard-coded to V: only the game's auto-pickup button opens it"
+    },
+    {
       "do": "holdkey",
       "key": "LeftAlt"
     },
@@ -44,8 +69,8 @@
     },
     {
       "do": "presskey",
-      "key": "V",
-      "frames": 2
+      "frames": 2,
+      "button": "AutoPickup"
     },
     {
       "do": "holdkey",
@@ -159,8 +184,8 @@
     },
     {
       "do": "presskey",
-      "key": "V",
-      "frames": 2
+      "frames": 2,
+      "button": "AutoPickup"
     },
     {
       "do": "presskey",

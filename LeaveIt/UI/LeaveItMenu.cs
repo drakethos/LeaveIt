@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 namespace LeaveIt.UI
 {
     /// <summary>
-    /// The quick menu (modifier + MenuKey), a narrow UkWindow docked on the right (grafted DrakeModsLibs UI).
+    /// The quick menu (modifier + the game's auto-pickup key), a narrow UkWindow docked on the right (grafted DrakeModsLibs UI).
     /// Quick view: presets, add an item, the last few items you dropped or picked up, group chips, what dropping does.
     /// The ⋯ button switches to everything you've set: your always / never lists, the server's locked items, types
     /// left this run, ground markers and keys. Rows never shrink; the body scrolls when the screen is short.
@@ -36,6 +36,7 @@ namespace LeaveIt.UI
         bool _full;
         Button _more;
         VisualElement _presets, _recent, _lists, _markerSection, _keys;
+        Label _menuKeyLine, _footerKeys;
         readonly List<(Preset preset, Button button)> _presetButtons = new List<(Preset, Button)>();
         readonly Dictionary<Category, UkChip> _chips = new Dictionary<Category, UkChip>();
         UkChip _allValuables, _other;
@@ -205,12 +206,13 @@ namespace LeaveIt.UI
             _keys = new VisualElement().Column();
             _keys.Add(Heading("Keys"));
             var hover = Labels.KeyText(Cfg.Modifier.Value, Cfg.HoverKey.Value);
-            var menu = Labels.KeyText(Cfg.Modifier.Value, Cfg.MenuKey.Value);
             _keys.Add(UkControls.Text($"{hover} on an item: tap = leave this pile, hold = always / never / back to its group", 13, UkTheme.TextMuted));
-            _keys.Add(UkControls.Text($"{menu}: this menu. Change keys in the config file (Options).", 13, UkTheme.TextMuted));
+            _menuKeyLine = UkControls.Text("", 13, UkTheme.TextMuted);
+            _keys.Add(_menuKeyLine);
             Add(col, _keys);
 
-            _window.Footer.Add(UkControls.Text($"{menu} close · ⋯ everything you've set", 13, UkTheme.TextMuted));
+            _footerKeys = UkControls.Text("", 13, UkTheme.TextMuted);
+            _window.Footer.Add(_footerKeys);
             _window.ShowFooter(true);
         }
 
@@ -247,6 +249,11 @@ namespace LeaveIt.UI
                 _lists.Show(_full);
                 _markerSection.Show(_full);
                 _keys.Show(_full);
+
+                // The menu key follows the game's auto-pickup bind, which can change while the game runs.
+                var menu = Labels.MenuKeyText(Cfg.Modifier.Value);
+                _menuKeyLine.text = $"{menu}: this menu (the game's auto-pickup key, set in the game's controls). Other keys: config file (Options).";
+                _footerKeys.text = $"{menu} close · ⋯ everything you've set";
 
                 var active = Cfg.CurrentPreset();
                 foreach (var (preset, button) in _presetButtons)

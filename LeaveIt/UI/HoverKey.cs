@@ -206,6 +206,9 @@ namespace LeaveIt.UI
 
         public static string KeyText(KeyCode modifier, KeyCode key) => $"{KeyName(modifier)}+{KeyName(key)}";
 
+        /// <summary>The quick menu's keys: the modifier plus whatever the game's auto-pickup key is bound to right now.</summary>
+        public static string MenuKeyText(KeyCode modifier) => $"{KeyName(modifier)}+{GameKeys.AutoPickupName()}";
+
         public static string KeyName(KeyCode k)
         {
             switch (k)

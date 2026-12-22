@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The quick menu opens on Alt + the game's auto-pickup key, read live: rebind auto-pickup in the game's controls and the menu follows. The MenuKey config entry is gone (an old one is removed from the file).
+
 ## 0.9.0
 
 First public release. All planned features are in, and it's still being tested, multiplayer especially.

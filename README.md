@@ -17,11 +17,11 @@
 
 | Keys | What it does |
 |---|---|
-| **Alt + V** | Opens the quick menu. **V** on its own is still the game's auto-pickup toggle. |
+| **Alt + V** | Opens the quick menu. **V** on its own is still the game's auto-pickup toggle. The menu uses the game's own auto-pickup key: rebind auto-pickup in the game's controls and the menu moves with it (Alt + your key). |
 | **Alt + E** (tap) | Point at an item on the ground: leave just that pile, or tap again to let it go. |
 | **Alt + E** (hold) | Point at an item: never auto-pick this item type, or always pick it up if its group is off. Hold again to go back to the group. |
 
-All three keys can be changed in the config.
+Alt (the modifier) and E (the hover key) can be changed in the config. The menu key is whatever auto-pickup is bound to in the game.
 
 ## The quick menu (Alt + V)
 
@@ -38,7 +38,7 @@ All three keys can be changed in the config.
 - **[Filters]** has one on/off switch per group, plus Other.
 - **[Lists]** has **Always** and **Never**, as comma-separated item IDs such as `Stone,Coins`.
 - **[Server]** has **Locked**: items nobody's auto-pickup takes (see below).
-- **[Options]** has the keys (Modifier, HoverKey, MenuKey), WhenIDrop, Minutes and GroundMarker.
+- **[Options]** has the keys (Modifier, HoverKey), WhenIDrop, Minutes and GroundMarker.
 
 The menu writes these for you, so you rarely need to open the file.
 

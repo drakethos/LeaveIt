@@ -76,7 +76,10 @@ namespace LeaveIt
             }
         }
 
-        /// <summary>Modifier + MenuKey opens or closes the quick menu (vanilla's V toggle is skipped while the modifier is held).</summary>
+        /// <summary>
+        /// Modifier + the game's auto-pickup key (V unless rebound in the game's settings) opens or closes the quick menu;
+        /// vanilla's auto-pickup toggle is skipped while the modifier is held.
+        /// </summary>
         private void MenuKey()
         {
             if (Player.m_localPlayer == null)
@@ -84,7 +87,7 @@ namespace LeaveIt
                 if (Menu.IsOpen) Menu.Close();
                 return;
             }
-            if (!Input.GetKey(Settings.Modifier.Value) || !Input.GetKeyDown(Settings.MenuKey.Value)) return;
+            if (!Input.GetKey(Settings.Modifier.Value) || !GameKeys.AutoPickupDown()) return;
             if (!Menu.IsOpen && HoverKey.InputBlocked()) return;
             Menu.Toggle();
         }
