@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1
 
 - The quick menu opens on Alt + the game's auto-pickup key, read live: rebind auto-pickup in the game's controls and the menu follows. The MenuKey config entry is gone (an old one is removed from the file).
 - Fix: on a server, editing the config file only re-reads the [Server] Locked line, so a full reload can no longer undo settings changed in game a moment earlier.
